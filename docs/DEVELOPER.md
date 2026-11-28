@@ -170,6 +170,7 @@ Voice: Piper voice “alba” (en_GB), trained on a dataset from the University 
 
 ## Code quality and security checks
 
+- **Scorecard** workflow (`.github/workflows/scorecard.yml`; weekly, on every push to `main` and when branch protection changes): [OpenSSF Scorecard](https://scorecard.dev) scores the repo's security practices (pinned actions, token permissions, branch protection, dependency updates, static analysis); findings appear under *Security → Code scanning*, results are published to the public Scorecard API.
 - **Unit tests and PHPStan** (`.github/workflows/unit-tests.yml`): PHPUnit on PHP 8.2 and 8.5; PHPStan level 5 on `supertext-wpml.php` and `includes/` with the WordPress stubs (WPML needs none: only hooks are used). Findings inherited from the Polylang plugin's code are in `phpstan-baseline.neon`; new code must not add any.
 - **Checks** (`checks.yml`): actionlint and zizmor on every push and PR, dependency review on PRs. Actions pinned to commit SHAs, `persist-credentials: false`, `permissions: contents: read` by default.
 - **Links** (`links.yml`): lychee weekly and on docs changes; broken links open the issue "Broken links in the docs" (exclusions in `.lycheeignore`).

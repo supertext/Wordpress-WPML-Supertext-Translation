@@ -63,12 +63,13 @@ class Ai_Settings {
 	/**
 	 * Defaults.
 	 *
-	 * @return array{api_key: string, endpoint: string, languages: array<string, string>, politeness: array<string, string>, review: array<string, bool>}
+	 * @return array{api_key: string, classic_api: bool, endpoint: string, languages: array<string, string>, politeness: array<string, string>, review: array<string, bool>}
 	 */
 	public static function defaults(): array {
 		return array(
-			'api_key'    => '',
-			'endpoint'   => '',
+			'api_key'     => '',
+			'classic_api' => true,
+			'endpoint'    => '',
 			'languages'  => array(),
 			'politeness' => array(),
 			'review'     => array(),
@@ -79,7 +80,7 @@ class Ai_Settings {
 	 * The stored options merged with the defaults. `SUPERTEXT_API_KEY` (constant, else
 	 * environment variable) is used while no key is saved.
 	 *
-	 * @return array{api_key: string, endpoint: string, languages: array<string, string>, politeness: array<string, string>, review: array<string, bool>}
+	 * @return array{api_key: string, classic_api: bool, endpoint: string, languages: array<string, string>, politeness: array<string, string>, review: array<string, bool>}
 	 */
 	public static function get(): array {
 		$stored = get_option( self::OPTION, array() );
@@ -87,8 +88,9 @@ class Ai_Settings {
 		foreach ( array( 'languages', 'politeness', 'review' ) as $key ) {
 			$out[ $key ] = is_array( $out[ $key ] ) ? $out[ $key ] : array();
 		}
-		$out['api_key']  = (string) $out['api_key'];
-		$out['endpoint'] = (string) $out['endpoint'];
+		$out['api_key']     = (string) $out['api_key'];
+		$out['endpoint']    = (string) $out['endpoint'];
+		$out['classic_api'] = Client::is_classic( $out );
 		if ( '' === trim( $out['api_key'] ) ) {
 			$out['api_key'] = self::fallback_key();
 		}
@@ -132,7 +134,8 @@ class Ai_Settings {
 	 * Keeps only valid values: a Supertext language must be one of Supertext's targets
 	 * (stored in Supertext's spelling, anything else becomes '' = the suggestion),
 	 * formality only `more`/`less` and only for a target that offers it, Translation
-	 * review a boolean per language, the endpoint one of the environments.
+	 * review a boolean per language, the endpoint one of the environments, *Classic API*
+	 * a boolean (ticked unless it was sent unticked).
 	 *
 	 * @param mixed $input Submitted value.
 	 * @return array
@@ -141,7 +144,9 @@ class Ai_Settings {
 		$input = is_array( $input ) ? $input : array();
 		$out   = self::defaults();
 
-		$out['api_key'] = (string) preg_replace( '/^\s*Supertext-Auth-Key\s+/i', '', trim( sanitize_text_field( (string) ( $input['api_key'] ?? '' ) ) ) );
+		$out['api_key'] = Client::normalize_key( sanitize_text_field( (string) ( $input['api_key'] ?? '' ) ) );
+		$classic        = $input['classic_api'] ?? true;
+		$out['classic_api'] = true === $classic || 1 === $classic || ( is_string( $classic ) && in_array( strtolower( $classic ), array( '1', 'true', 'on', 'yes' ), true ) );
 		$endpoint       = (string) ( $input['endpoint'] ?? '' );
 		$out['endpoint'] = in_array( $endpoint, Client::ENVIRONMENTS, true ) ? $endpoint : '';
 
@@ -233,7 +238,7 @@ class Ai_Settings {
 	public static function after_save( $old_value, $value ): void {
 		$value = is_array( $value ) ? $value : array();
 		$key   = trim( (string) ( $value['api_key'] ?? '' ) );
-		$check = Commando::after_settings_saved( '' !== $key ? $key : self::fallback_key(), (string) ( $value['endpoint'] ?? '' ) );
+		$check = Commando::after_settings_saved( '' !== $key ? $key : self::fallback_key(), (string) ( $value['endpoint'] ?? '' ), null, Client::is_classic( $value ) );
 		if ( null === $check || ! function_exists( 'add_settings_error' ) ) {
 			return;
 		}
@@ -293,6 +298,24 @@ class Ai_Settings {
 						<?php if ( '' === $own_key && '' !== self::fallback_key() ) : ?>
 							<p class="description"><strong><?php esc_html_e( 'The key from SUPERTEXT_API_KEY on the server is used while this field is empty.', 'supertext-wpml' ); ?></strong></p>
 						<?php endif; ?>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Classic API', 'supertext-wpml' ); ?></th>
+					<td>
+						<?php // The hidden 0 is sent when the box is unticked, so unticking it is saved too. ?>
+						<input type="hidden" name="<?php echo esc_attr( $name . '[classic_api]' ); ?>" value="0" />
+						<label for="supertext-ai-classic-api">
+							<input
+								type="checkbox"
+								id="supertext-ai-classic-api"
+								name="<?php echo esc_attr( $name . '[classic_api]' ); ?>"
+								value="1"
+								<?php checked( $options['classic_api'] ); ?>
+							/>
+							<?php esc_html_e( 'Use the Classic API', 'supertext-wpml' ); ?>
+						</label>
+						<p class="description"><?php esc_html_e( 'Ticked (the default): Supertext\'s classic API, with an API key from supertext.com → Integrations → API. Unticked: Supertext\'s new platform API, with a workspace key (it starts with st_live_). The platform API doesn\'t keep links and lists as reliably yet, and Translation review and the Environment setting work with the Classic API only.', 'supertext-wpml' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -450,6 +473,9 @@ class Ai_Settings {
 				<p class="description">
 					<?php esc_html_e( 'Translation review: translations into a language with this box ticked go through Supertext\'s review service, so reviewers can check and correct them on the website with the Supertext Localization Review extension. Their corrections are used the next time the content is translated.', 'supertext-wpml' ); ?>
 				</p>
+				<?php if ( empty( $options['classic_api'] ) ) : ?>
+					<p class="description"><strong><?php esc_html_e( 'Translation review needs the Classic API: while “Classic API” is unticked, every language is translated directly by Supertext.', 'supertext-wpml' ); ?></strong></p>
+				<?php endif; ?>
 				<script>
 				( function () {
 					document.querySelectorAll( '.supertext-language-select' ).forEach( function ( select ) {

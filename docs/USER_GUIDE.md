@@ -99,5 +99,7 @@ Fields WPML *copies* (e.g. the featured image) are copied into the translation; 
 | *An order already exists for …* | There is an open order for this post and language: see Supertext → Orders. |
 | *Images to check: N (Supertext → Images)* | The original's image in a place was replaced while the translation had its own, or images no longer line up. Open Supertext → Images. |
 | *Your Supertext translation limit is exceeded.* | The Supertext subscription has reached its limit. |
+| *Your Supertext credit is used up.* | The Supertext account has no credit left (only when the site uses Supertext's new platform API). Ask an administrator. |
+| *Supertext refused the request.* | Supertext's new platform API refused this language or formality. Ask an administrator to check the language mapping. |
 | *This page needs WPML String Translation* | Supertext → String translations works only with WPML String Translation installed and active. |
 | *No strings selected to translate into this language.* | The ticked strings are already in the chosen language. |

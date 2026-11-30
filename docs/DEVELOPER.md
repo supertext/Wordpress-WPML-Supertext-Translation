@@ -91,9 +91,12 @@ Before saving, `Content\Post_Links::apply()` treats the rebuilt content (all thr
 
 AI file translation API v1 through the bundled **Supertext PHP SDK** ([Supertext-API-SDK-Guide](https://github.com/Supertext/Supertext-API-SDK-Guide)): one HTML file per post (`<div data-st-id="N">` per text), `POST /translate/ai/file` → poll `GET …/{id}/status` (every 2 s, up to 180 s) → `GET …/{id}/translation` → `DELETE`. `Authorization: Supertext-Auth-Key <key>` (a pasted prefix is stripped), HTTP 429 retried up to 4 times (`Retry-After`, else 1/2/4/8 s), `User-Agent: supertext-wordpress-wpml/<version>`. The call blocks the request while polling (`set_time_limit` is raised where allowed). Errors become `WP_Error` codes `supertext_<code>` with a translated message (`Client::to_wp_error()`).
 
+**Classic API and the platform API (API v2).** The setting *Classic API* (`supertext_wpml_ai.classic_api`, a checkbox below the API key, ticked by default for new and existing installations; `Client::is_classic()`) chooses the API. Ticked: API v1 as above (`includes/Sdk/V1`). Unticked: Supertext's platform API (`includes/Sdk/V2`, `https://api-platform.supertext.com/v1/`, `Authorization: Bearer st_live_…`, a pasted `Bearer ` is stripped): segments go through `translate/ai/text` (≤ 10,000 characters per request, `tag_handling: html` for HTML segments), longer ones through its file endpoint as HTML; the key check (`Client::is_api_key_valid()` and the version reports' checker in `Reporting`) is `GET account`, with the V2 `Protocol::apiKeyFingerprint()`. The *Environment* setting and Translation review don't apply (the review service speaks v1 only, `route_for()` returns the platform API). Errors map to the same `supertext_<code>` codes (`Client::to_wp_error_v2()`), plus `supertext_insufficient_credit` (402) and `supertext_invalid_request` (422). The Classic API stays the default because the platform API doesn't keep links and lists reliably yet (a linked phrase loses its link, links are doubled, list items move into links; November 2026).
+
 | Filter | Default | Purpose |
 | --- | --- | --- |
-| `supertext_wpml_endpoint` | the environment's URL, `https://api.supertext.com/v1/` | API base URL |
+| `supertext_wpml_endpoint` | the environment's URL, `https://api.supertext.com/v1/` | API base URL (Classic API) |
+| `supertext_wpml_endpoint_v2` | `SUPERTEXT_API_V2_URL` (constant, else env), else `https://api-platform.supertext.com/v1/` | Platform API base URL (*Classic API* unticked) |
 | `supertext_wpml_review_endpoint` | `SUPERTEXT_REVIEW_URL` (constant, else env), else `https://localizationreview-production.up.railway.app/v1/` | Review service for languages with *Translation review* (`''` = off) |
 | `supertext_wpml_language_code` | mapping, else exact match, else SDK default | Supertext target code of a `Wpml\Language` (`''` = unsupported); wins over the drop-down |
 | `supertext_wpml_poll_interval` / `_poll_timeout` | 2 / 180 s | Polling |
@@ -110,7 +113,7 @@ Supertext accepts only the codes of its `GET features` list (the SDK's `Language
 
 ### Translation review
 
-A checkbox per WPML language (`supertext_wpml_ai.review`). Translations into such a language go through the review service ([Supertext Localization Review](https://github.com/Supertext/Localization-Review-Supertext-Translation)), which speaks the same API v1 with the same key, stores every segment and serves reviewers' corrections on the next translation. The key check, reports, translation files and orders never use it.
+A checkbox per WPML language (`supertext_wpml_ai.review`). Translations into such a language go through the review service ([Supertext Localization Review](https://github.com/Supertext/Localization-Review-Supertext-Translation)), which speaks the same API v1 with the same key (so review needs the *Classic API*), stores every segment and serves reviewers' corrections on the next translation. The key check, reports, translation files and orders never use it.
 
 ## Professional (human) orders
 

@@ -4,6 +4,8 @@ All notable changes to Supertext for WPML. A release is published when a new `##
 
 ## Unreleased
 
+- Fixed: *Test connection* and the key check of professional orders use Supertext's account check, so a wrong account email or Order API Key now shows as invalid. Before, they read the translation types, which Supertext answers without checking the credentials.
+
 ## 1.6.0 — 2026-11-30
 
 - Added: **Classic API** checkbox under Supertext → Settings → AI translation, ticked by default (also for existing sites). Unticked, AI translations use Supertext's new platform API with a workspace key (`st_live_…`); the key check, the *Your Supertext credit is used up* and *Supertext refused the request* messages and the version reports' key check follow. Translation review and the Environment setting stay Classic API only. The platform API doesn't keep links and lists as reliably yet, so the Classic API stays the default. Supertext SDK 0.8.0.

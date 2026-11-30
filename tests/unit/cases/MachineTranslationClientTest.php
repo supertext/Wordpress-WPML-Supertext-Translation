@@ -10,6 +10,7 @@ use Supertext\Wpml\Machine_Translation\Client;
 use Supertext\Wpml\Machine_Translation\Ai_Settings;
 use Supertext\Wpml\Wpml\Language;
 use Supertext\Wpml\Sdk\V1\SupertextException;
+use Supertext\Wpml\Sdk\V2\SupertextException as SupertextExceptionV2;
 use Supertext\Wpml\Tests\TestCase;
 
 /**
@@ -207,5 +208,75 @@ class MachineTranslationClientTest extends TestCase {
 		$auth = Client::to_wp_error( new SupertextException( SupertextException::AUTHENTICATION_FAILURE, status: 401 ) );
 		$this->assertStringContainsString( 'https://www.supertext.com/person/en/account/signin', $auth->get_error_message() );
 		$this->assertStringContainsString( 'https://www.supertext.com/en/integrations/api', $auth->get_error_message() );
+	}
+
+	public function test_classic_api_is_the_default(): void {
+		$this->assertTrue( Client::is_classic( array() ), 'not saved yet: the Classic API' );
+		$this->assertTrue( Client::is_classic( array( 'classic_api' => true ) ) );
+		$this->assertFalse( Client::is_classic( array( 'classic_api' => false ) ) );
+		$this->assertFalse( Client::is_classic( array( 'classic_api' => '0' ) ) );
+		$this->assertTrue( ( new Client( array( 'api_key' => 'k' ) ) )->uses_classic_api() );
+
+		Functions\when( 'sanitize_text_field' )->returnArg();
+		$this->assertTrue( Ai_Settings::sanitize( array( 'api_key' => 'k' ) )['classic_api'], 'not sent: ticked' );
+		$this->assertTrue( Ai_Settings::sanitize( array( 'classic_api' => '1' ) )['classic_api'] );
+		$this->assertFalse( Ai_Settings::sanitize( array( 'classic_api' => '0' ) )['classic_api'] );
+		$this->assertSame( 'st_live_k', Ai_Settings::sanitize( array( 'api_key' => 'Bearer st_live_k' ) )['api_key'] );
+	}
+
+	public function test_unticked_classic_api_uses_the_platform_api(): void {
+		$this->calls = array();
+		$headers     = array();
+		Functions\when( 'wp_remote_retrieve_headers' )->justReturn( array() );
+		Functions\when( 'wp_remote_request' )->alias(
+			function ( $url, $args ) use ( &$headers ) {
+				$this->calls[] = array(
+					'method' => (string) $args['method'],
+					'url'    => (string) $url,
+					'agent'  => (string) ( $args['headers']['User-Agent'] ?? '' ),
+				);
+				$headers = $args['headers'];
+				$body    = '{}';
+				if ( str_ends_with( (string) $url, 'translate/ai/text' ) ) {
+					$sent = json_decode( (string) $args['body'], true );
+					$body = (string) json_encode( array( 'translated_text' => array_map( static fn( $t ) => 'DE ' . $t, $sent['text'] ) ) );
+				}
+				return array( 'response' => array( 'code' => 200 ), 'body' => $body );
+			}
+		);
+		putenv( 'SUPERTEXT_API_V2_URL' );
+		$client = new Client(
+			array(
+				'api_key'     => 'Bearer st_live_k',
+				'endpoint'    => 'https://api.staging.supertext.com/v1/',
+				'classic_api' => false,
+				'review'      => array( 'de' => true ),
+				'review_url'  => 'https://review.test/v1/',
+			)
+		);
+		$de = new Language( 'de', 'Deutsch', 'de_CH' );
+
+		$this->assertSame( Client::V2_ROUTE, $client->route_for( $de ), 'no review service with the platform API' );
+		$this->assertSame( array( 'DE Hello' ), $client->translate_strings( array( 'Hello' ), $de, new Language( 'en', 'English', 'en_US' ) ) );
+		$this->assertSame( array( 'POST' ), self::by_host( $this->calls )['api-platform.supertext.com'] ?? null );
+		$this->assertSame( 'https://api-platform.supertext.com/v1/translate/ai/text', $this->calls[0]['url'] );
+		$this->assertSame( 'Bearer st_live_k', $headers['Authorization'] ?? null, 'a pasted Bearer prefix is sent once' );
+
+		$this->calls = array();
+		$this->assertFalse( $client->is_api_key_valid()->has_errors() );
+		$this->assertSame( 'https://api-platform.supertext.com/v1/account', $this->calls[0]['url'] );
+	}
+
+	public function test_platform_api_errors_have_messages(): void {
+		$credit = Client::to_wp_error_v2( new SupertextExceptionV2( SupertextExceptionV2::INSUFFICIENT_CREDIT, status: 402 ) );
+		$this->assertSame( 'supertext_insufficient_credit', $credit->get_error_code() );
+
+		$invalid = Client::to_wp_error_v2( new SupertextExceptionV2( SupertextExceptionV2::INVALID_REQUEST, status: 422, detail: 'bad target' ) );
+		$this->assertSame( 'supertext_invalid_request', $invalid->get_error_code() );
+		$this->assertStringEndsWith( ' — bad target', $invalid->get_error_message() );
+
+		$auth = Client::to_wp_error_v2( new SupertextExceptionV2( SupertextExceptionV2::AUTHENTICATION_FAILURE, status: 401 ) );
+		$this->assertSame( 'supertext_authentication_failure', $auth->get_error_code() );
+		$this->assertSame( 'supertext_unexpected_status_code', Client::to_wp_error_v2( new SupertextExceptionV2( SupertextExceptionV2::CONFLICT, status: 409 ) )->get_error_code() );
 	}
 }

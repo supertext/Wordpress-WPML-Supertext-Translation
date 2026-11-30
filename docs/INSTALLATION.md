@@ -50,7 +50,8 @@ In WPML:
 | Setting | What it does |
 | --- | --- |
 | **API key** | Your Supertext API key. A pasted `Supertext-Auth-Key ` prefix is removed. Saving checks the key (free) and shows the result. While the field is empty, `SUPERTEXT_API_KEY` (wp-config.php constant or environment variable) is used. No Supertext account yet? Create one at supertext.com. Generate your API key at supertext.com → Integrations → API (requires the Admin role). |
-| **Environment** | Live (`api.supertext.com`); Staging and Testing are for Supertext's own tests. `SUPERTEXT_AI_ENVIRONMENT` (`live`, `staging` or `testing`; wp-config.php constant or environment variable) on the server wins over it, and the drop-down then says so. |
+| **Classic API** | Ticked (the default, also after an update): Supertext's Classic API with the API key from supertext.com → Integrations → API. Unticked: Supertext's new platform API (API v2), with a workspace key (it starts with `st_live_`; a pasted `Bearer ` prefix is removed); the key check then asks the platform API. The platform API doesn't keep links and lists as reliably yet, and **Translation review** and the **Environment** work only with the Classic API. `SUPERTEXT_API_V2_URL` (wp-config.php constant or environment variable) changes the platform API's address, for Supertext's own tests. |
+| **Environment** | Classic API only. Live (`api.supertext.com`); Staging and Testing are for Supertext's own tests. `SUPERTEXT_AI_ENVIRONMENT` (`live`, `staging` or `testing`; wp-config.php constant or environment variable) on the server wins over it, and the drop-down then says so. |
 | **Language mapping** | One row per WPML language. **Supertext language**: preselected with the suggestion (the code that equals the locale, `de_CH` → `de-CH`, else the usual one, `de_DE` → `de-DE`, `es_ES` → `es`, `de_DE_formal` → `de-DE`). Languages without a suggestion (e.g. `en_IE`, `gsw`) show *— choose —*; until you choose one, translations into or from them stop with an error and nothing is sent. **Formality**: only where Supertext offers it; preselected *Formal* for `_formal` locales. **Translation review**: translations into this language go through Supertext's review service, so reviewers can correct them on the website with the Supertext Localization Review extension. **Status**: the code that is actually used. |
 
 Click **Save AI settings**.
@@ -93,6 +94,10 @@ Click **Save settings**.
 | *Supertext does not support this language pair* | Check the mapping: the target must be one of the offered Supertext languages. |
 | *WPML does not translate this post type.* | WPML → Settings → Post Types Translation: set it to *Translatable*. |
 | *Your Supertext translation limit is exceeded.* | Upgrade your Supertext subscription. |
+| *Authentication failure* right after unticking **Classic API** | The platform API needs a workspace key (`st_live_…`), not the key from Integrations → API. Enter that key, or tick **Classic API** again. |
+| *Your Supertext credit is used up.* (platform API only) | Top up your Supertext account, or tick **Classic API**. |
+| *Supertext refused the request.* (platform API only) | Check the language's Supertext language and formality in the language mapping; the message ends with Supertext's explanation. |
+| Links or lists come back wrong with **Classic API** unticked | The platform API doesn't keep them as reliably yet: tick **Classic API** and translate again. |
 | *Timed out waiting for the Supertext translation to finish.* | Very long content: try again; raise PHP's `max_execution_time` if your host allows it. |
 | Orders never come back | Supertext must reach `/wp-json/supertext-wpml/v1/…` on your site (no login wall, no firewall rule against it). **Supertext → Debug** shows the callbacks that arrived. |
 | Supertext language strings in English | Install the WordPress language pack of your back-end language; the plugin's own texts are in German, French and Italian too. |

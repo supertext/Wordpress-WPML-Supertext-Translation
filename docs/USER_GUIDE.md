@@ -30,7 +30,7 @@ An existing translation keeps its status (a published translation stays publishe
 
 Translating again keeps the images a translation has of its own: if you replaced an image in the German version (say, a screenshot with German labels), it stays, with the newly translated alternative text and caption, as long as the original's image in that place hasn't changed. If the original's image was replaced, the translation gets the new one and the image is marked **To check**; the box then says *Images to check: 1 (Supertext → Images)*.
 
-**Supertext → Images** lists every image of the translations Supertext wrote, the original's beside the translation's, with its status: *Same as the original*, *Own image* or *To check* (with the reason). Replace the image in the translation if it needs a localized version, then click **Mark as checked**: the image it has then counts as its own.
+**Supertext → Images** lists every image of the translations Supertext wrote (those you may edit), the original's beside the translation's, with its status: *Same as the original*, *Own image* or *To check* (with the reason). Replace the image in the translation if it needs a localized version, then click **Mark as checked**: the image it has then counts as its own.
 
 Images are lined up by their place: the first image block of the original with the first of the translation, and so on. If you add or remove images in a translation only, translating again gives it the original's images, and those that change are marked *To check*. Images in other blocks (cover, media & text) always follow the original.
 

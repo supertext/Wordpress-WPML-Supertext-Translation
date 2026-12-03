@@ -4,6 +4,7 @@ All notable changes to Supertext for WPML. A release is published when a new `##
 
 ## Unreleased
 
+- Fixed: Supertext → Images lists only the translations the user may edit.
 - Fixed: *Test connection* and the key check of professional orders use Supertext's account check, so a wrong account email or Order API Key now shows as invalid. Before, they read the translation types, which Supertext answers without checking the credentials.
 
 ## 1.6.0 — 2026-11-30

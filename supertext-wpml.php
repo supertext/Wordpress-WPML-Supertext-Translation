@@ -125,6 +125,7 @@ add_filter(
 
 // Write completed human-translation orders back into the WPML translations.
 \Supertext\Wpml\Human_Translation\Writeback::init();
+\Supertext\Wpml\Human_Translation\Reviews::init();
 
 // Block deleting a source post while it has an in-progress human-translation order.
 \Supertext\Wpml\Human_Translation\Source_Lock::init();

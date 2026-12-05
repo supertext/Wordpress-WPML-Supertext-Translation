@@ -14,6 +14,7 @@ use Supertext\Wpml\Human_Translation\Callback as Human_Callback;
 use Supertext\Wpml\Human_Translation\Client as Human_Client;
 use Supertext\Wpml\Human_Translation\Content as Human_Content;
 use Supertext\Wpml\Human_Translation\Orders as Human_Orders;
+use Supertext\Wpml\Human_Translation\Reviews;
 use Supertext\Wpml\Human_Translation\Services as Human_Services;
 use Supertext\Wpml\Machine_Translation\Ai_Settings;
 use Supertext\Wpml\Machine_Translation\Translator;
@@ -35,6 +36,12 @@ use Supertext\Wpml\Wpml\Wpml;
 class Bulk_Actions {
 	const ACTION_AI    = 'supertext_ai_translation';
 	const ACTION_HUMAN = 'supertext_human_translation';
+
+	/** Reviewed translation (AI translation checked by a linguist, platform API). @since 1.1.0 */
+	const ACTION_REVIEW = 'supertext_reviewed_translation';
+
+	/** AJAX action name for a reviewed-translation price. @since 1.1.0 */
+	const REVIEW_QUOTE_ACTION = 'supertext_wpml_review_quote';
 
 	/** User meta storing the last-selected order options (to pre-fill next time). */
 	const PREFS_META = 'supertext_wpml_last_order';
@@ -64,6 +71,7 @@ class Bulk_Actions {
 		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue_assets' ) );
 		add_action( 'admin_notices', array( self::class, 'render_notice' ) );
 		add_action( 'wp_ajax_' . self::QUOTE_ACTION, array( self::class, 'handle_quote' ) );
+		add_action( 'wp_ajax_' . self::REVIEW_QUOTE_ACTION, array( self::class, 'handle_review_quote' ) );
 	}
 
 	/**
@@ -92,6 +100,8 @@ class Bulk_Actions {
 				'ajaxUrl'     => admin_url( 'admin-ajax.php' ),
 				'quoteAction' => self::QUOTE_ACTION,
 				'quoteNonce'  => wp_create_nonce( self::QUOTE_ACTION ),
+				'reviewQuoteAction' => self::REVIEW_QUOTE_ACTION,
+				'reviewQuoteNonce'  => wp_create_nonce( self::REVIEW_QUOTE_ACTION ),
 				'i18n'        => array(
 					'quoting'            => __( 'Getting price…', 'supertext-wpml' ),
 					'words'              => __( 'words', 'supertext-wpml' ),
@@ -103,6 +113,10 @@ class Bulk_Actions {
 					'submittingBtnAi'    => __( 'Submitting…', 'supertext-wpml' ),
 					'submittingMsgHuman' => __( "Placing your Supertext order(s) — uploading content and capturing screenshots. This can take a moment; please don't close this tab.", 'supertext-wpml' ),
 					'submittingMsgAi'    => __( "Submitting your Supertext AI translation(s) — this can take a moment; please don't close this tab.", 'supertext-wpml' ),
+					'submittingMsgReview' => __( "Ordering your reviewed translation — please don't close this tab.", 'supertext-wpml' ),
+					/* translators: 1: price with currency, 2: number of words, 3: service name, 4: expected delivery date */
+					'reviewPrice'        => __( '%1$s for %2$s words (%3$s), expected by %4$s. Apply places the order.', 'supertext-wpml' ),
+					'reviewNoPrice'      => __( 'Get a price first: select posts and a target language.', 'supertext-wpml' ),
 				),
 			)
 		);
@@ -133,6 +147,9 @@ class Bulk_Actions {
 	public static function add_bulk_actions( array $actions ): array {
 		$actions[ self::ACTION_AI ]    = __( 'Supertext AI Translation', 'supertext-wpml' );
 		$actions[ self::ACTION_HUMAN ] = __( 'Supertext Human Translation', 'supertext-wpml' );
+		if ( Reviews::available() && current_user_can( Reviews::CAPABILITY ) ) {
+			$actions[ self::ACTION_REVIEW ] = __( 'Supertext Reviewed Translation', 'supertext-wpml' );
+		}
 		return $actions;
 	}
 
@@ -178,6 +195,11 @@ class Bulk_Actions {
 			<select name="supertext_express" id="supertext_express" data-preferred="<?php echo esc_attr( $sel_express ); ?>" disabled>
 				<option value=""><?php esc_html_e( 'Delivery', 'supertext-wpml' ); ?></option>
 			</select>
+		</span>
+		<span id="supertext-review-picker" style="display:none;">
+			<label for="supertext_review_briefing" class="screen-reader-text"><?php esc_html_e( 'Briefing (optional)', 'supertext-wpml' ); ?></label>
+			<input type="text" name="supertext_review_briefing" id="supertext_review_briefing" maxlength="<?php echo esc_attr( (string) \Supertext\Wpml\Human_Translation\Review_File::MAX_BRIEFING ); ?>" placeholder="<?php esc_attr_e( 'Briefing (optional): with one, the linguist optimises the text', 'supertext-wpml' ); ?>" style="width:22em;">
+			<input type="hidden" name="supertext_review_token" id="supertext_review_token" value="">
 		</span>
 		<?php
 	}
@@ -234,8 +256,11 @@ class Bulk_Actions {
 	 * @return string
 	 */
 	public static function handle_bulk_action( string $redirect_url, string $action, array $post_ids ): string {
-		if ( ! in_array( $action, array( self::ACTION_AI, self::ACTION_HUMAN ), true ) ) {
+		if ( ! in_array( $action, array( self::ACTION_AI, self::ACTION_HUMAN, self::ACTION_REVIEW ), true ) ) {
 			return $redirect_url;
+		}
+		if ( self::ACTION_REVIEW === $action ) {
+			return self::handle_review( $redirect_url );
 		}
 
 		$target_lang = sanitize_text_field( wp_unslash( $_REQUEST['supertext_target_lang'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -697,6 +722,68 @@ class Bulk_Actions {
 	}
 
 	/**
+	 * Places a reviewed translation from the quote the user saw.
+	 *
+	 * @param string $redirect_url Redirect URL.
+	 * @return string
+	 */
+	private static function handle_review( string $redirect_url ): string {
+		if ( ! Reviews::available() || ! current_user_can( Reviews::CAPABILITY ) ) {
+			return add_query_arg( 'supertext_error', 'review_unavailable', $redirect_url );
+		}
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- WordPress checked the bulk-action nonce.
+		$token    = sanitize_text_field( wp_unslash( $_REQUEST['supertext_review_token'] ?? '' ) );
+		$briefing = sanitize_textarea_field( wp_unslash( $_REQUEST['supertext_review_briefing'] ?? '' ) );
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		if ( '' === $token ) {
+			return add_query_arg( 'supertext_error', 'review_no_quote', $redirect_url );
+		}
+		$result = Reviews::place( $token, get_current_user_id(), $briefing );
+		if ( is_wp_error( $result ) ) {
+			set_transient( 'supertext_wpml_bulk_errors_' . get_current_user_id(), array( $result->get_error_message() ), 60 );
+			$result = array( 'ordered' => 0, 'errors' => array( $result->get_error_message() ) );
+		} elseif ( array() !== $result['errors'] ) {
+			set_transient( 'supertext_wpml_bulk_errors_' . get_current_user_id(), $result['errors'], 60 );
+		}
+
+		return add_query_arg(
+			array(
+				'supertext_action'  => self::ACTION_REVIEW,
+				'supertext_created' => $result['ordered'],
+				'supertext_errors'  => count( $result['errors'] ),
+			),
+			$redirect_url
+		);
+	}
+
+	/**
+	 * AJAX: the price of a reviewed translation of the selected posts.
+	 *
+	 * @return void
+	 */
+	public static function handle_review_quote(): void {
+		check_ajax_referer( self::REVIEW_QUOTE_ACTION, 'nonce' );
+		if ( ! current_user_can( Reviews::CAPABILITY ) ) {
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'supertext-wpml' ) ), 403 );
+		}
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce checked above.
+		$target_lang = sanitize_key( wp_unslash( $_POST['target_lang'] ?? '' ) );
+		$briefing    = sanitize_textarea_field( wp_unslash( $_POST['briefing'] ?? '' ) );
+		$post_ids    = array_map( 'intval', (array) ( $_POST['post_ids'] ?? array() ) );
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+		if ( '' === $target_lang || array() === $post_ids ) {
+			wp_send_json_error( array( 'message' => __( 'Select a target language and at least one post.', 'supertext-wpml' ) ) );
+		}
+		$quote = Reviews::quote( $post_ids, $target_lang, $briefing, get_current_user_id() );
+		if ( is_wp_error( $quote ) ) {
+			wp_send_json_error( array( 'message' => $quote->get_error_message() ) );
+		}
+		$quote['dueLabel'] = wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $quote['due'] ) );
+		$quote['priceLabel'] = number_format_i18n( $quote['price'], 2 ) . ' ' . $quote['currency'];
+		wp_send_json_success( $quote );
+	}
+
+	/**
 	 * Renders result / validation notices.
 	 *
 	 * @return void
@@ -713,6 +800,8 @@ class Bulk_Actions {
 			'no_lang'           => array( 'error', __( 'Please select a target language before applying a Supertext translation action.', 'supertext-wpml' ) ),
 			'no_service'        => array( 'error', __( 'Please select a translation type before applying Supertext Human Translation.', 'supertext-wpml' ) ),
 			'no_delivery'       => array( 'error', __( 'Please select a delivery option before applying Supertext Human Translation.', 'supertext-wpml' ) ),
+			'review_unavailable'   => array( 'error', __( 'Reviewed translation needs the platform API: untick Classic API in the AI translation settings and enter a workspace key.', 'supertext-wpml' ) ),
+			'review_no_quote'      => array( 'error', __( 'Wait for the price of the reviewed translation before you apply.', 'supertext-wpml' ) ),
 			'mt_not_configured'    => array( 'error', __( 'No Supertext API key is set. Enter it under Supertext → Settings → AI translation.', 'supertext-wpml' ) ),
 			'human_not_configured' => array( 'error', __( 'Supertext human-translation credentials are not configured. Add your account email and Order API Key on the Supertext settings page.', 'supertext-wpml' ) ),
 		);
@@ -733,6 +822,22 @@ class Bulk_Actions {
 		$label = self::ACTION_AI === $action
 			? __( 'AI Translation', 'supertext-wpml' )
 			: __( 'Human Translation', 'supertext-wpml' );
+
+		if ( self::ACTION_REVIEW === $action && $created ) {
+			printf(
+				'<div class="notice notice-success is-dismissible"><p>%s <a href="%s">%s</a></p></div>',
+				esc_html(
+					sprintf(
+						/* translators: %d: number of posts */
+						__( 'Reviewed translation ordered for %d post(s). The reviewed texts are written into the translations as soon as the linguist is done.', 'supertext-wpml' ),
+						$created
+					)
+				),
+				esc_url( Orders_Page::url() . '#supertext-reviews' ),
+				esc_html__( 'Orders', 'supertext-wpml' )
+			);
+			$created = 0;
+		}
 
 		if ( $created ) {
 			$template = self::ACTION_AI === $action

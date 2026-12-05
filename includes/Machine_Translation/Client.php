@@ -237,6 +237,63 @@ class Client {
 	}
 
 	/**
+	 * Whether this client talks to Supertext's platform API (API v2) with a key:
+	 * reviewed translation ({@see \Supertext\Wpml\Human_Translation\Reviews}) needs it.
+	 *
+	 * @since 1.1.0
+	 * @return bool
+	 */
+	public function is_platform(): bool {
+		return ! $this->classic && '' !== $this->api_key;
+	}
+
+	/**
+	 * The platform API's SDK client (API v2) for reviewed translation.
+	 *
+	 * @since 1.1.0
+	 * @return SdkClientV2
+	 */
+	public function platform_sdk(): SdkClientV2 {
+		$agent = 'supertext-wordpress-wpml/' . ( defined( 'SUPERTEXT_WPML_VERSION' ) ? SUPERTEXT_WPML_VERSION : 'dev' );
+
+		return new SdkClientV2(
+			$this->api_key,
+			baseUrl: self::v2_url(),
+			requestTimeout: 60.0,
+			userAgent: $agent,
+			transport: new Wp_Http_Transport( $this->api_key ),
+		);
+	}
+
+	/**
+	 * The Supertext codes for a language pair, as the AI translation uses them
+	 * (mapping, exact match, SDK default), and the target's politeness.
+	 *
+	 * @since 1.1.0
+	 * @param Language $source Source language.
+	 * @param Language $target Target language.
+	 * @return array{source: string, target: string, politeness: string}|WP_Error `unsupported_language` with the language's name.
+	 */
+	public function codes( Language $source, Language $target ) {
+		try {
+			$target_code = $this->target_code( $target );
+		} catch ( SupertextException $e ) {
+			return self::to_wp_error( $e, $target );
+		}
+		try {
+			$source_code = $this->source_code( $source );
+		} catch ( SupertextException $e ) {
+			return self::to_wp_error( $e, $source );
+		}
+
+		return array(
+			'source'     => $source_code,
+			'target'     => $target_code,
+			'politeness' => Language_Codes::politeness( $target_code, (string) ( $this->politeness[ $target->code ] ?? '' ), $target->locale ),
+		);
+	}
+
+	/**
 	 * The review service for languages with *Translation review* on: the `SUPERTEXT_REVIEW_URL`
 	 * constant (wp-config.php), else the environment variable of that name, else Supertext's
 	 * review service (self::REVIEW_URL); then the `supertext_wpml_review_endpoint` filter.

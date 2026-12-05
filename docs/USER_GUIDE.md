@@ -51,6 +51,17 @@ In **Posts**, **Pages** (or another translatable post type), tick the posts and 
 
 Your last choices are preselected next time.
 
+### Reviewed translation (AI + linguist)
+
+**Supertext Reviewed Translation** is Supertext's AI translation, checked by a Supertext linguist before it comes back. It's in the list only when the AI translation uses Supertext's new platform API (*Classic API* unticked, see the [installation guide](INSTALLATION.md#ai-translation-settings)).
+
+1. Tick the posts (at most 50) and choose **Supertext Reviewed Translation** and the **target language**.
+2. Optionally type a **briefing** (what the text is for, terms to keep, tone). Without a briefing the linguist **verifies** the AI translation; with one, they **optimise** it for your briefing (a different service and price).
+3. Next to **Apply** you see the **price**, the words, the service and the expected delivery, e.g. *48.00 CHF for 820 words (Verification), expected by 8 December 2026 14:00. Apply places the order.* All selected posts go into one order per source language. Changing the posts, the language or the briefing gets a new price.
+4. Click **Apply** to order at that price (valid for an hour).
+
+Posts already in the target language, with nothing to translate, or with a reviewed translation already on its way into that language are skipped, and the price line says which. When the linguist is done, the reviewed texts are written into the WPML translations automatically (created if missing, overwriting what's there; draft or published like professional orders). That needs a site Supertext can reach over https; otherwise an administrator clicks **Update status** under **Supertext → Orders → Reviewed translations**, which also lists every reviewed translation with its status (*With the linguist*, *Written*, *Failed* with the reason).
+
 ## Translation files (XLIFF or HTML)
 
 To translate with another tool or translator: in the list of posts or pages, hover over a post and click **Export for translation**.
@@ -96,6 +107,9 @@ Fields WPML *copies* (e.g. the featured image) are copied into the translation; 
 | *No Supertext API key is set.* / *Authentication failure* | Ask an administrator to check the API key. |
 | *WPML does not translate this post type.* | An administrator can make it translatable in WPML → Settings → Post Types Translation. |
 | *… no translatable content found.* | The post has no text to translate. |
+| *… a reviewed translation is already on its way.* | That post is with a linguist for this language; it's skipped until the review is written. |
+| *The price is no longer valid. Get a new price.* | A reviewed-translation price is valid for an hour and orders once: change the selection or language to get a new one. |
+| *Reviewed translation needs the platform API …* | Ask an administrator to untick *Classic API* and enter a workspace key. |
 | *An order already exists for …* | There is an open order for this post and language: see Supertext → Orders. |
 | *Images to check: N (Supertext → Images)* | The original's image in a place was replaced while the translation had its own, or images no longer line up. Open Supertext → Images. |
 | *Your Supertext translation limit is exceeded.* | The Supertext subscription has reached its limit. |

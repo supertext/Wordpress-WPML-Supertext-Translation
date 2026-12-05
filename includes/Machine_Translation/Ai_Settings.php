@@ -318,7 +318,7 @@ class Ai_Settings {
 						<p class="description"><?php esc_html_e( 'Ticked (the default): Supertext\'s classic API, with an API key from supertext.com → Integrations → API. Unticked: Supertext\'s new platform API, with a workspace key (it starts with st_live_). The platform API doesn\'t keep links and lists as reliably yet, and Translation review and the Environment setting work with the Classic API only.', 'supertext-wpml' ); ?></p>
 					</td>
 				</tr>
-				<tr>
+				<tr data-supertext-classic-only <?php echo empty( $options['classic_api'] ) ? 'hidden' : ''; ?>>
 					<th scope="row"><label for="supertext-ai-endpoint"><?php esc_html_e( 'Environment', 'supertext-wpml' ); ?></label></th>
 					<td>
 						<select name="<?php echo esc_attr( $name . '[endpoint]' ); ?>" id="supertext-ai-endpoint" <?php disabled( null !== Client::environment_override() ); ?>>
@@ -377,7 +377,7 @@ class Ai_Settings {
 							<th><?php esc_html_e( 'WPML language', 'supertext-wpml' ); ?></th>
 							<th><?php esc_html_e( 'Supertext language', 'supertext-wpml' ); ?></th>
 							<th><?php esc_html_e( 'Formality', 'supertext-wpml' ); ?></th>
-							<th><?php esc_html_e( 'Translation review', 'supertext-wpml' ); ?></th>
+							<th data-supertext-classic-only <?php echo empty( $options['classic_api'] ) ? 'hidden' : ''; ?>><?php esc_html_e( 'Translation review', 'supertext-wpml' ); ?></th>
 							<th><?php esc_html_e( 'Status', 'supertext-wpml' ); ?></th>
 						</tr>
 					</thead>
@@ -438,7 +438,7 @@ class Ai_Settings {
 									</select>
 									<span class="description" data-no-politeness="<?php echo esc_attr( $pid ); ?>" <?php echo $offer ? 'hidden' : ''; ?>>&ndash;</span>
 								</td>
-								<td>
+								<td data-supertext-classic-only <?php echo empty( $options['classic_api'] ) ? 'hidden' : ''; ?>>
 									<?php // The hidden 0 is sent when the box is unticked, so turning review off is saved too. ?>
 									<input type="hidden" name="<?php echo esc_attr( $name . '[review][' . $code . ']' ); ?>" value="0" />
 									<input
@@ -470,12 +470,24 @@ class Ai_Settings {
 				<p class="description" style="margin-top:8px;">
 					<?php esc_html_e( 'Formality is offered only for the languages where Supertext supports it. It is preselected as formal for locales ending in _formal and informal for _informal; “Automatic” lets Supertext decide.', 'supertext-wpml' ); ?>
 				</p>
-				<p class="description">
+				<p class="description" data-supertext-classic-only <?php echo empty( $options['classic_api'] ) ? 'hidden' : ''; ?>>
 					<?php esc_html_e( 'Translation review: translations into a language with this box ticked go through Supertext\'s review service, so reviewers can check and correct them on the website with the Supertext Localization Review extension. Their corrections are used the next time the content is translated.', 'supertext-wpml' ); ?>
 				</p>
-				<?php if ( empty( $options['classic_api'] ) ) : ?>
-					<p class="description"><strong><?php esc_html_e( 'Translation review needs the Classic API: while “Classic API” is unticked, every language is translated directly by Supertext.', 'supertext-wpml' ); ?></strong></p>
-				<?php endif; ?>
+				<style>[data-supertext-classic-only][hidden]{display:none!important;}</style>
+				<script>
+				// The settings that work with the Classic API only (Environment, Translation review) show only while it is ticked; their values are kept.
+				( function () {
+					var classic = document.getElementById( 'supertext-ai-classic-api' );
+					if ( ! classic ) {
+						return;
+					}
+					classic.addEventListener( 'change', function () {
+						document.querySelectorAll( '[data-supertext-classic-only]' ).forEach( function ( element ) {
+							element.hidden = ! classic.checked;
+						} );
+					} );
+				}() );
+				</script>
 				<script>
 				( function () {
 					document.querySelectorAll( '.supertext-language-select' ).forEach( function ( select ) {

@@ -5,6 +5,7 @@ All notable changes to Supertext for WPML. A release is published when a new `##
 ## Unreleased
 
 - Added: **Supertext Reviewed Translation** bulk action (platform API only): Supertext's AI translation checked by a linguist, without a briefing *Verification*, with one *Optimisation*. The price, words and expected delivery show next to *Apply*; all selected posts go into one order per source language. Delivered reviews are written into the WPML translations automatically through a signed webhook, or with *Update status* under **Supertext → Orders → Reviewed translations**. Supertext SDK 0.8.2.
+- Changed: with *Classic API* unticked, the AI translation settings hide the Classic-only *Environment* and *Translation review* (their values are kept) instead of explaining they don't apply.
 - Fixed: Supertext → Images lists only the translations the user may edit.
 - Fixed: *Test connection* and the key check of professional orders use Supertext's account check, so a wrong account email or Order API Key now shows as invalid. Before, they read the translation types, which Supertext answers without checking the credentials.
 

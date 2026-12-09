@@ -1,5 +1,7 @@
 # Supertext for WPML
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17919/badge)](https://www.bestpractices.dev/projects/17919)
+
 WordPress plugin that connects **[WPML](https://wpml.org)** with **[Supertext](https://www.supertext.com)**:
 
 - **AI translation** of posts, pages and other post types WPML translates — from the *Supertext* box in the editor or the *Supertext AI Translation* bulk action. Translations are created as drafts and linked to their original in WPML, with WPML's custom field settings, taxonomies and YOOtheme Pro layouts respected.
@@ -93,6 +95,8 @@ Supertext offers AI and professional translation plugins for these systems:
 ## Support
 
 Questions, problems or ideas? Use the [Supertext support form](https://integrations.supertext.com/en/support?platform=wordpress-wpml): describe what happened and you get an answer by email, in your language. Requests are tracked as issues in this repository, without your name and email address. Developers are welcome to open issues and pull requests here directly. Security issues: see [SECURITY.md](SECURITY.md).
+
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

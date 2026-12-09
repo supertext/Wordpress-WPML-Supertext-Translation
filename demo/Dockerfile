@@ -8,7 +8,7 @@
 # SUPERTEXT_API_KEY, SUPERTEXT_ACCOUNT_EMAIL, SUPERTEXT_ORDER_API_KEY, SUPERTEXT_ENVIRONMENT,
 # WPML_ZIP_URL, ACF_ZIP_URL, ACFML_ZIP_URL (optional) — see docs/DEVELOPER.md → Demo site.
 
-FROM php:8.3-apache@sha256:28e8ffe3a7265b554113c252d42f1367edcc7f2d4d925f87c31b8529e1e58fcd
+FROM php:8.6-apache@sha256:17e914da4f48db2a395f3a9e69206cd311b2d8dfdebc802477a31a69a246ecff
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libwebp-dev libfreetype6-dev unzip curl less mariadb-client \

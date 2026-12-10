@@ -147,7 +147,7 @@ class Bulk_Actions {
 	 * the original. WPML's own screens keep them. A site that uses WPML's duplicates brings them back with
 	 * `add_filter( 'supertext_wpml_hide_wpml_duplicate_actions', '__return_false' );`.
 	 *
-	 * @since 1.4.0
+	 * @since 1.7.0
 	 * @param array $actions Bulk actions.
 	 * @return array
 	 */

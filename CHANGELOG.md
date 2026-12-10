@@ -4,6 +4,7 @@ All notable changes to Supertext for WPML. A release is published when a new `##
 
 ## Unreleased
 
+- Changed: WPML's duplicate bulk actions, *Translate independently* and *Overwrite with … content*, no longer appear in the posts and pages lists next to the Supertext actions (*Overwrite* replaces translations with a copy of the original). The filter `supertext_wpml_hide_wpml_duplicate_actions` (return `false`) brings them back.
 - Fixed: a PHP warning ("Array to string conversion" in Wp_Http_Transport.php) after Supertext answered a request, which on sites showing PHP warnings broke the page, e.g. when saving the settings. Supertext's response headers, such as the wait time after too many requests, are now read correctly.
 - Added: **Supertext Reviewed Translation** bulk action (platform API only): Supertext's AI translation checked by a linguist, without a briefing *Verification*, with one *Optimisation*. The price, words and expected delivery show next to *Apply*; all selected posts go into one order per source language. Delivered reviews are written into the WPML translations automatically through a signed webhook, or with *Update status* under **Supertext → Orders → Reviewed translations**. Supertext SDK 0.8.2.
 - Changed: with *Classic API* unticked, the AI translation settings hide the Classic-only *Environment* and *Translation review* (their values are kept) instead of explaining they don't apply.

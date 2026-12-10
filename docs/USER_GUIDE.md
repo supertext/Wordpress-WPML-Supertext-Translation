@@ -49,6 +49,8 @@ In **Posts**, **Pages** (or another translatable post type), tick the posts and 
 - **Supertext AI Translation:** choose the **target language** and click **Apply**. Every selected post without a translation in that language gets one (as a draft). Posts that already have one are skipped and listed in the message: translate them again from the Supertext box.
 - **Supertext Human Translation** (professional translators): choose the **target language** and the **translation type** (e.g. Basic, Premium, Creative). Supertext calculates the price for the selected posts and fills the **delivery** drop-down with the delivery options and their prices. Choose one and click **Apply** to place the order. The message links the order numbers. When Supertext delivers, the translation is written into WPML automatically (as a draft, unless your administrator set *Published*). **Supertext → Orders** lists all orders with their status; a post with an open order can't be deleted.
 
+WPML's own bulk actions for duplicated posts, *Translate independently* and *Overwrite with English content*, don't appear in these lists: *Overwrite* would replace a translation with a copy of the original. If your site uses WPML's duplicates, your administrator can show them again (filter `supertext_wpml_hide_wpml_duplicate_actions`, see the developer guide).
+
 Your last choices are preselected next time.
 
 ### Reviewed translation (AI + linguist)

@@ -98,6 +98,7 @@ AI file translation API v1 through the bundled **Supertext PHP SDK** ([Supertext
 | `supertext_wpml_endpoint` | the environment's URL, `https://api.supertext.com/v1/` | API base URL (Classic API) |
 | `supertext_wpml_endpoint_v2` | `SUPERTEXT_API_V2_URL` (constant, else env), else `https://api-platform.supertext.com/v1/` | Platform API base URL (*Classic API* unticked) |
 | `supertext_wpml_review_endpoint` | `SUPERTEXT_REVIEW_URL` (constant, else env), else `https://localizationreview-production.up.railway.app/v1/` | Review service for languages with *Translation review* (`''` = off) |
+| `supertext_wpml_hide_wpml_duplicate_actions` | `true` | Removes WPML's duplicate bulk actions (*Translate independently*, *Overwrite with … content*) from the posts and pages lists (`Bulk_Actions::remove_wpml_duplicate_actions()`); `false` keeps them, for sites that use WPML's duplicates |
 | `supertext_wpml_language_code` | mapping, else exact match, else SDK default | Supertext target code of a `Wpml\Language` (`''` = unsupported); wins over the drop-down |
 | `supertext_wpml_poll_interval` / `_poll_timeout` | 2 / 180 s | Polling |
 | `supertext_wpml_meta_keys`, `supertext_wpml_collected_entries` | WPML's *Translate* fields / the collected list | What is sent |

@@ -134,8 +134,34 @@ class Bulk_Actions {
 		}
 
 		add_filter( "bulk_actions-{$screen->id}", array( self::class, 'add_bulk_actions' ) );
+		// After WPML, which adds its actions at the default priority.
+		add_filter( "bulk_actions-{$screen->id}", array( self::class, 'remove_wpml_duplicate_actions' ), 99 );
 		add_filter( "handle_bulk_actions-{$screen->id}", array( self::class, 'handle_bulk_action' ), 10, 3 );
 		add_action( 'restrict_manage_posts', array( self::class, 'render_pickers' ) );
+	}
+
+	/**
+	 * Removes WPML's duplicate bulk actions, "Translate independently" and "Overwrite with <default
+	 * language> content", from the posts and pages lists: next to the Supertext actions they are easily
+	 * mistaken for translation actions, and "Overwrite" replaces the chosen translations with a copy of
+	 * the original. WPML's own screens keep them. A site that uses WPML's duplicates brings them back with
+	 * `add_filter( 'supertext_wpml_hide_wpml_duplicate_actions', '__return_false' );`.
+	 *
+	 * @since 1.4.0
+	 * @param array $actions Bulk actions.
+	 * @return array
+	 */
+	public static function remove_wpml_duplicate_actions( array $actions ): array {
+		/**
+		 * Whether to remove WPML's duplicate bulk actions from the posts and pages lists.
+		 *
+		 * @param bool $hide Default true.
+		 */
+		if ( ! apply_filters( 'supertext_wpml_hide_wpml_duplicate_actions', true ) ) {
+			return $actions;
+		}
+		unset( $actions['wpml_translate_independently'], $actions['wpml_overwrite_with_original'] );
+		return $actions;
 	}
 
 	/**

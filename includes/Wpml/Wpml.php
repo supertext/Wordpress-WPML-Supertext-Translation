@@ -62,7 +62,13 @@ class Wpml {
 	}
 
 	/**
-	 * The active languages, WPML's order, keyed by WPML code.
+	 * The active languages, WPML's order, keyed by WPML code, hidden languages included
+	 * (after the others).
+	 *
+	 * WPML's list leaves out hidden languages (WPML → Languages → Hide languages) for
+	 * visitors and for admins who don't show them, and so during Supertext's order
+	 * callback, which has no user: a site preparing a hidden language could order
+	 * translations into it but not receive them (since 1.9.1).
 	 *
 	 * @return array<string, Language>
 	 */
@@ -85,6 +91,17 @@ class Wpml {
 			$locale = trim( (string) ( $item['default_locale'] ?? '' ) );
 
 			$out[ $code ] = new Language( $code, $name, '' !== $locale ? $locale : $code );
+		}
+		if ( self::is_active() ) {
+			$hidden = apply_filters( 'wpml_setting', array(), 'hidden_languages' );
+			foreach ( is_array( $hidden ) ? $hidden : array() as $code ) {
+				$code = is_string( $code ) ? $code : '';
+				if ( '' === $code || isset( $out[ $code ] ) ) {
+					continue;
+				}
+				$name         = (string) apply_filters( 'wpml_translated_language_name', '', $code, $code );
+				$out[ $code ] = new Language( $code, '' !== $name ? $name : $code, $code );
+			}
 		}
 		self::$languages = $out;
 

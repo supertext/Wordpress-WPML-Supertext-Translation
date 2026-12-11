@@ -4,7 +4,10 @@ All notable changes to Supertext for WPML. A release is published when a new `##
 
 ## Unreleased
 
+## 1.8.0 — 2026-12-11
+
 - Changed: the Supertext bulk actions appear only when they can work: *Supertext AI Translation* and *Supertext Reviewed Translation* with an AI API key, *Supertext Human Translation* with the account email and Order API Key.
+
 ## 1.7.0 — 2026-12-10
 
 - Changed: WPML's duplicate bulk actions, *Translate independently* and *Overwrite with … content*, no longer appear in the posts and pages lists next to the Supertext actions (*Overwrite* replaces translations with a copy of the original). The filter `supertext_wpml_hide_wpml_duplicate_actions` (return `false`) brings them back.

@@ -1103,3 +1103,6 @@ msgstr "Voraussichtlich"
 
 msgid "Ordering your reviewed translation — please don't close this tab."
 msgstr "Ihre geprüfte Übersetzung wird bestellt – bitte schliessen Sie diesen Tab nicht."
+
+msgid "Result:"
+msgstr "Ergebnis:"

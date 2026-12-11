@@ -42,7 +42,7 @@ In a translation, the box doesn't translate: it links to the original (*This is 
 
 ## Translate many posts: bulk actions
 
-In **Posts**, **Pages** (or another translatable post type), tick the posts and choose a Supertext action from **Bulk actions**:
+In **Posts**, **Pages** (or another translatable post type), tick the posts and choose a Supertext action from **Bulk actions**. An action appears only when your administrator has set it up: AI translation with an AI API key, professional translation with the account email and Order API Key, reviewed translation with an AI key for the platform API. If you see no Supertext entry, ask your administrator.
 
 ![Bulk actions with Supertext Human Translation selected, and the target language, translation type and delivery drop-downs](images/bulk-actions.png)
 

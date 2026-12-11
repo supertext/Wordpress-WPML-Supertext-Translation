@@ -165,15 +165,23 @@ class Bulk_Actions {
 	}
 
 	/**
-	 * Adds the two Supertext bulk actions.
+	 * Adds the Supertext bulk actions that can work: AI translation only with an AI API key,
+	 * professional translation only with the account email and Order API Key, reviewed
+	 * translation only with an AI key for the platform API. Without any of them the list
+	 * shows no Supertext entry (the settings page says what is missing).
 	 *
 	 * @param array $actions Existing bulk actions.
 	 * @return array
 	 */
 	public static function add_bulk_actions( array $actions ): array {
-		$actions[ self::ACTION_AI ]    = __( 'Supertext AI Translation', 'supertext-wpml' );
-		$actions[ self::ACTION_HUMAN ] = __( 'Supertext Human Translation', 'supertext-wpml' );
-		if ( Reviews::available() && current_user_can( Reviews::CAPABILITY ) ) {
+		$has_ai_key = Ai_Settings::has_api_key();
+		if ( $has_ai_key ) {
+			$actions[ self::ACTION_AI ] = __( 'Supertext AI Translation', 'supertext-wpml' );
+		}
+		if ( Settings::is_configured() ) {
+			$actions[ self::ACTION_HUMAN ] = __( 'Supertext Human Translation', 'supertext-wpml' );
+		}
+		if ( $has_ai_key && Reviews::available() && current_user_can( Reviews::CAPABILITY ) ) {
 			$actions[ self::ACTION_REVIEW ] = __( 'Supertext Reviewed Translation', 'supertext-wpml' );
 		}
 		return $actions;

@@ -4,6 +4,7 @@ All notable changes to Supertext for WPML. A release is published when a new `##
 
 ## Unreleased
 
+- Changed: **Supertext Expert Review**, as on Supertext's platform: the checkbox *Optimise your review* ("A more detailed review with stylistic fixes.") shows the briefing box "Brief your reviewer on your tone, audience or brand voice"; the price line names the service *Expert review* or *Expert review, optimised*.
 - Changed: **Supertext Expert Review** is the new name of the bulk action *Supertext Reviewed Translation*, as on Supertext's platform, with the line "A Supertext expert checks and corrects your translation"; the Orders page (*Expert reviews*) and the messages use the same wording in English, German, French and Italian.
 
 ## 1.10.0 — 2026-12-11

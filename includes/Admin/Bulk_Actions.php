@@ -113,7 +113,7 @@ class Bulk_Actions {
 					'submittingBtnAi'    => __( 'Submitting…', 'supertext-wpml' ),
 					'submittingMsgHuman' => __( "Placing your Supertext order(s) — uploading content and capturing screenshots. This can take a moment; please don't close this tab.", 'supertext-wpml' ),
 					'submittingMsgAi'    => __( "Submitting your Supertext AI translation(s) — this can take a moment; please don't close this tab.", 'supertext-wpml' ),
-					'submittingMsgReview' => __( "Ordering your reviewed translation — please don't close this tab.", 'supertext-wpml' ),
+					'submittingMsgReview' => __( "Ordering your expert review — please don't close this tab.", 'supertext-wpml' ),
 					/* translators: 1: price with currency, 2: number of words, 3: service name, 4: expected delivery date */
 					'reviewPrice'        => __( '%1$s for %2$s words (%3$s), expected by %4$s. Apply places the order.', 'supertext-wpml' ),
 					'reviewNoPrice'      => __( 'Get a price first: select posts and a target language.', 'supertext-wpml' ),
@@ -182,7 +182,7 @@ class Bulk_Actions {
 			$actions[ self::ACTION_HUMAN ] = __( 'Supertext Human Translation', 'supertext-wpml' );
 		}
 		if ( $has_ai_key && Reviews::available() && current_user_can( Reviews::CAPABILITY ) ) {
-			$actions[ self::ACTION_REVIEW ] = __( 'Supertext Reviewed Translation', 'supertext-wpml' );
+			$actions[ self::ACTION_REVIEW ] = __( 'Supertext Expert Review', 'supertext-wpml' );
 		}
 		return $actions;
 	}
@@ -231,8 +231,9 @@ class Bulk_Actions {
 			</select>
 		</span>
 		<span id="supertext-review-picker" style="display:none;">
+			<span class="description"><?php esc_html_e( 'A Supertext expert checks and corrects your translation', 'supertext-wpml' ); ?></span>
 			<label for="supertext_review_briefing" class="screen-reader-text"><?php esc_html_e( 'Briefing (optional)', 'supertext-wpml' ); ?></label>
-			<input type="text" name="supertext_review_briefing" id="supertext_review_briefing" maxlength="<?php echo esc_attr( (string) \Supertext\Wpml\Human_Translation\Review_File::MAX_BRIEFING ); ?>" placeholder="<?php esc_attr_e( 'Briefing (optional): with one, the linguist optimises the text', 'supertext-wpml' ); ?>" style="width:22em;">
+			<input type="text" name="supertext_review_briefing" id="supertext_review_briefing" maxlength="<?php echo esc_attr( (string) \Supertext\Wpml\Human_Translation\Review_File::MAX_BRIEFING ); ?>" placeholder="<?php esc_attr_e( 'Briefing (optional): with one, the expert optimises the text', 'supertext-wpml' ); ?>" style="width:22em;">
 			<input type="hidden" name="supertext_review_token" id="supertext_review_token" value="">
 		</span>
 		<?php
@@ -834,8 +835,8 @@ class Bulk_Actions {
 			'no_lang'           => array( 'error', __( 'Please select a target language before applying a Supertext translation action.', 'supertext-wpml' ) ),
 			'no_service'        => array( 'error', __( 'Please select a translation type before applying Supertext Human Translation.', 'supertext-wpml' ) ),
 			'no_delivery'       => array( 'error', __( 'Please select a delivery option before applying Supertext Human Translation.', 'supertext-wpml' ) ),
-			'review_unavailable'   => array( 'error', __( 'Reviewed translation needs the platform API: untick Classic API in the AI translation settings and enter a workspace key.', 'supertext-wpml' ) ),
-			'review_no_quote'      => array( 'error', __( 'Wait for the price of the reviewed translation before you apply.', 'supertext-wpml' ) ),
+			'review_unavailable'   => array( 'error', __( 'Expert review needs the platform API: untick Classic API in the AI translation settings and enter a workspace key.', 'supertext-wpml' ) ),
+			'review_no_quote'      => array( 'error', __( 'Wait for the price of the expert review before you apply.', 'supertext-wpml' ) ),
 			'mt_not_configured'    => array( 'error', __( 'No Supertext API key is set. Enter it under Supertext → Settings → AI translation.', 'supertext-wpml' ) ),
 			'human_not_configured' => array( 'error', __( 'Supertext human-translation credentials are not configured. Add your account email and Order API Key on the Supertext settings page.', 'supertext-wpml' ) ),
 		);
@@ -863,7 +864,7 @@ class Bulk_Actions {
 				esc_html(
 					sprintf(
 						/* translators: %d: number of posts */
-						__( 'Reviewed translation ordered for %d post(s). The reviewed texts are written into the translations as soon as the linguist is done.', 'supertext-wpml' ),
+						__( 'Expert review ordered for %d post(s). The corrected texts are written into the translations as soon as the expert is done.', 'supertext-wpml' ),
 						$created
 					)
 				),

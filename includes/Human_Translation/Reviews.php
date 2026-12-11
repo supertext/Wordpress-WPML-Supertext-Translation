@@ -143,12 +143,12 @@ final class Reviews {
 	 */
 	public static function quote( array $post_ids, string $target_code, ?string $briefing, int $user_id ) {
 		if ( ! self::available() ) {
-			return new WP_Error( 'supertext_review_unavailable', __( 'Reviewed translation needs the platform API: untick Classic API in the AI translation settings and enter a workspace key.', 'supertext-wpml' ) );
+			return new WP_Error( 'supertext_review_unavailable', __( 'Expert review needs the platform API: untick Classic API in the AI translation settings and enter a workspace key.', 'supertext-wpml' ) );
 		}
 		$post_ids = array_values( array_unique( array_filter( array_map( 'intval', $post_ids ) ) ) );
 		if ( count( $post_ids ) > self::MAX_ITEMS ) {
 			/* translators: %d: maximum number of posts */
-			return new WP_Error( 'supertext_review_too_many', sprintf( __( 'Select at most %d posts for a reviewed translation.', 'supertext-wpml' ), self::MAX_ITEMS ) );
+			return new WP_Error( 'supertext_review_too_many', sprintf( __( 'Select at most %d posts for an expert review.', 'supertext-wpml' ), self::MAX_ITEMS ) );
 		}
 		$target = Wpml::language( $target_code );
 		if ( null === $target ) {
@@ -172,7 +172,7 @@ final class Reviews {
 			}
 			if ( self::open_review( $post_id, $target->code ) ) {
 				/* translators: %s: post title */
-				$skipped[] = sprintf( __( '%s: a reviewed translation is already on its way.', 'supertext-wpml' ), $title );
+				$skipped[] = sprintf( __( '%s: an expert review is already on its way.', 'supertext-wpml' ), $title );
 				continue;
 			}
 			$entries = Content::collect( $post, $target->code );
@@ -497,7 +497,7 @@ final class Reviews {
 			}
 			if ( empty( $posts[ $post->ID ] ) ) {
 				/* translators: %s: post title */
-				$errors[] = sprintf( __( '%s: not in the reviewed file.', 'supertext-wpml' ), (string) $item['title'] );
+				$errors[] = sprintf( __( '%s: not in the corrected file.', 'supertext-wpml' ), (string) $item['title'] );
 				continue;
 			}
 			// "Published" publishes the translation; "Draft" creates new ones as drafts.

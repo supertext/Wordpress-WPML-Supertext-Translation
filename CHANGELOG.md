@@ -4,6 +4,8 @@ All notable changes to Supertext for WPML. A release is published when a new `##
 
 ## Unreleased
 
+- Changed: **Supertext Expert Review** is the new name of the bulk action *Supertext Reviewed Translation*, as on Supertext's platform, with the line "A Supertext expert checks and corrects your translation"; the Orders page (*Expert reviews*) and the messages use the same wording in English, German, French and Italian.
+
 ## 1.10.0 — 2026-12-11
 
 - Fixed: professional translations into a language hidden in WPML (WPML → Languages → Hide languages) were not written back: Supertext's callback has no logged-in user, and WPML leaves hidden languages out for visitors, so the write-back stopped with *language not found*. Hidden languages are now included.

@@ -4,6 +4,8 @@ All notable changes to Supertext for WPML. A release is published when a new `##
 
 ## Unreleased
 
+## 1.10.0 — 2026-12-11
+
 - Fixed: professional translations into a language hidden in WPML (WPML → Languages → Hide languages) were not written back: Supertext's callback has no logged-in user, and WPML leaves hidden languages out for visitors, so the write-back stopped with *language not found*. Hidden languages are now included.
 
 ## 1.9.0 — 2026-12-11

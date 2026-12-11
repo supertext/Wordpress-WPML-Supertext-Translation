@@ -4,6 +4,8 @@ All notable changes to Supertext for WPML. A release is published when a new `##
 
 ## Unreleased
 
+- Changed: the order callback now says what the write-back did. Supertext gets a `result` in the response (e.g. *writeback done … filled=12*, or why it stopped: no final file, download failed, already written with multiple write-backs off), and Supertext → Debug shows it under the payload. Before, the callback answered `"ok": true` even when nothing was written.
+
 ## 1.8.0 — 2026-12-11
 
 - Changed: the Supertext bulk actions appear only when they can work: *Supertext AI Translation* and *Supertext Reviewed Translation* with an AI API key, *Supertext Human Translation* with the account email and Order API Key.

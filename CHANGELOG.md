@@ -4,6 +4,8 @@ All notable changes to Supertext for WPML. A release is published when a new `##
 
 ## Unreleased
 
+## 1.12.0 — 2026-12-14
+
 - Changed: with *Classic API* unticked (the platform API), the bulk actions offer *Supertext Expert Review* but no longer *Supertext Human Translation*.
 
 - Changed: *Supertext Expert Review* in the bulk actions explains itself as a tooltip ("A Supertext expert checks and corrects your translation") instead of a line next to the drop-down.

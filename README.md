@@ -17,7 +17,7 @@ It is the WPML counterpart of [Supertext for Polylang](https://github.com/Supert
 
 > **Status: released.** Tested with WPML 5.3.0 and 5.4.0. Download the installable zip from the [latest release](https://github.com/supertext/Wordpress-WPML-Supertext-Translation/releases/latest). Demo: <https://wordpress-wpml-production.up.railway.app>.
 
-No Supertext account yet? [Create one at supertext.com](https://www.supertext.com/person/en/account/signin). Generate your API key at [supertext.com → Integrations → API](https://www.supertext.com/en/integrations/api) (requires the **Admin** role).
+No Supertext account yet? [Create one at supertext.com](https://www.supertext.com/person/en/account/signin). Generate your API key at [supertext.com → Integrations → API](https://www.supertext.com/en/integrations/api) (requires the **Admin** role). For the platform API (*Classic API* unticked): [create an account at platform.supertext.com](https://platform.supertext.com/en/signup) and generate a workspace key at [platform.supertext.com → Settings → Integrations → API keys](https://platform.supertext.com/en/settings/integrations).
 
 ## Documentation
 

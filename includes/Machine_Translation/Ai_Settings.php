@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Supertext\Wpml\PluginHealth\KeyCheck;
 use Supertext\Wpml\Reporting\Commando;
+use Supertext\Wpml\Reporting\Reporting;
 use Supertext\Wpml\Sdk\V1\SupertextException;
 use Supertext\Wpml\Wpml\Language;
 use Supertext\Wpml\Wpml\Wpml;
@@ -242,7 +243,7 @@ class Ai_Settings {
 		if ( null === $check || ! function_exists( 'add_settings_error' ) ) {
 			return;
 		}
-		$message = Commando::message( $check, false );
+		$message = Commando::message( $check, false, Reporting::KEY_AI, Client::is_classic( $value ) );
 		add_settings_error(
 			self::OPTION,
 			'supertext_key_check',
@@ -279,20 +280,37 @@ class Ai_Settings {
 						/>
 						<p class="description">
 							<?php
-							printf(
-								/* translators: 1: link to create a Supertext account (or log in), 2: link to the Supertext API integrations page. */
-								esc_html__( 'Your Supertext API key for AI translation. No Supertext account yet? Create one at %1$s. Generate your API key at %2$s (requires the Admin role).', 'supertext-wpml' ),
-								sprintf(
-									'<a href="%s" target="_blank" rel="noopener">%s</a>',
-									esc_url( 'https://www.supertext.com/person/en/account/signin' ),
-									esc_html__( 'supertext.com', 'supertext-wpml' )
-								),
-								sprintf(
-									'<a href="%s" target="_blank" rel="noopener">%s</a>',
-									esc_url( 'https://www.supertext.com/en/integrations/api' ),
-									esc_html__( 'supertext.com → Integrations → API', 'supertext-wpml' )
-								)
-							); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link built from escaped parts.
+							if ( $options['classic_api'] ) {
+								printf(
+									/* translators: 1: link to create a Supertext account (or log in), 2: link to the Supertext API integrations page. */
+									esc_html__( 'Your Supertext API key for AI translation. No Supertext account yet? Create one at %1$s. Generate your API key at %2$s (requires the Admin role).', 'supertext-wpml' ),
+									sprintf(
+										'<a href="%s" target="_blank" rel="noopener">%s</a>',
+										esc_url( Client::SIGNUP_URL ),
+										esc_html__( 'supertext.com', 'supertext-wpml' )
+									),
+									sprintf(
+										'<a href="%s" target="_blank" rel="noopener">%s</a>',
+										esc_url( Client::API_KEY_URL ),
+										esc_html__( 'supertext.com → Integrations → API', 'supertext-wpml' )
+									)
+								); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link built from escaped parts.
+							} else {
+								printf(
+									/* translators: 1: link to create an account on Supertext's platform, 2: link to its API keys page. */
+									esc_html__( 'Your Supertext workspace key (it starts with st_live_) for the platform API. No Supertext account yet? Create one at %1$s. Generate your workspace key at %2$s.', 'supertext-wpml' ),
+									sprintf(
+										'<a href="%s" target="_blank" rel="noopener">%s</a>',
+										esc_url( Client::PLATFORM_SIGNUP_URL ),
+										'platform.supertext.com'
+									),
+									sprintf(
+										'<a href="%s" target="_blank" rel="noopener">%s</a>',
+										esc_url( Client::PLATFORM_KEY_URL ),
+										'platform.supertext.com → Settings → Integrations → API keys'
+									)
+								); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link built from escaped parts.
+							}
 							?>
 						</p>
 						<?php if ( '' === $own_key && '' !== self::fallback_key() ) : ?>
@@ -315,7 +333,7 @@ class Ai_Settings {
 							/>
 							<?php esc_html_e( 'Use the Classic API', 'supertext-wpml' ); ?>
 						</label>
-						<p class="description"><?php esc_html_e( 'Ticked (the default): Supertext\'s classic API, with an API key from supertext.com → Integrations → API. Unticked: Supertext\'s new platform API, with a workspace key (it starts with st_live_). The platform API doesn\'t keep links and lists as reliably yet, and Translation review and the Environment setting work with the Classic API only.', 'supertext-wpml' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Ticked (the default): Supertext\'s classic API, with an API key from supertext.com → Integrations → API. Unticked: Supertext\'s new platform API, with a workspace key (it starts with st_live_) from platform.supertext.com → Settings → Integrations → API keys. The platform API doesn\'t keep links and lists as reliably yet, and Translation review and the Environment setting work with the Classic API only.', 'supertext-wpml' ); ?></p>
 					</td>
 				</tr>
 				<tr data-supertext-classic-only <?php echo empty( $options['classic_api'] ) ? 'hidden' : ''; ?>>

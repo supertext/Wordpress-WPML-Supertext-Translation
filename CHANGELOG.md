@@ -4,6 +4,7 @@ All notable changes to Supertext for WPML. A release is published when a new `##
 
 ## Unreleased
 
+- Changed: with **Classic API** unticked, the API key field's help, the key check and the "no API key" / "authentication failure" messages link to platform.supertext.com, where platform API accounts are made ([sign up](https://platform.supertext.com/en/signup)) and workspace keys generated ([Settings → Integrations → API keys](https://platform.supertext.com/en/settings/integrations)). With the Classic API they still link to supertext.com.
 - Changed: **Supertext Expert Review**, as on Supertext's platform: the checkbox *Optimise your review* ("A more detailed review with stylistic fixes.") shows the briefing box "Brief your reviewer on your tone, audience or brand voice"; the price line names the service *Expert review* or *Expert review, optimised*.
 - Changed: **Supertext Expert Review** is the new name of the bulk action *Supertext Reviewed Translation*, as on Supertext's platform, with the line "A Supertext expert checks and corrects your translation"; the Orders page (*Expert reviews*) and the messages use the same wording in English, German, French and Italian.
 

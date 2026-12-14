@@ -93,24 +93,23 @@ class Ai_Settings {
 		$out['endpoint']    = (string) $out['endpoint'];
 		$out['classic_api'] = Client::is_classic( $out );
 		if ( '' === trim( $out['api_key'] ) ) {
-			$out['api_key'] = self::fallback_key();
+			$out['api_key'] = self::fallback_key( $out );
 		}
 
 		return $out;
 	}
 
 	/**
-	 * The API key from `SUPERTEXT_API_KEY` (wp-config.php constant, else environment variable).
+	 * The API key from the server for these settings (wp-config.php constant, else
+	 * environment variable): `SUPERTEXT_API_KEY` with the Classic API; with the platform
+	 * API `SUPERTEXT_API_KEY_V2_STAGING` / `_TESTING` in those environments, else
+	 * `SUPERTEXT_API_KEY_V2`, else `SUPERTEXT_API_KEY` (Client::server_key()).
 	 *
+	 * @param array $options The AI settings (`classic_api`, `endpoint`); none: the Classic API.
 	 * @return string
 	 */
-	public static function fallback_key(): string {
-		if ( defined( 'SUPERTEXT_API_KEY' ) ) {
-			return trim( (string) constant( 'SUPERTEXT_API_KEY' ) );
-		}
-		$env = getenv( 'SUPERTEXT_API_KEY' );
-
-		return false === $env ? '' : trim( $env );
+	public static function fallback_key( array $options = array() ): string {
+		return Client::server_key( $options )['key'];
 	}
 
 	/**
@@ -239,7 +238,7 @@ class Ai_Settings {
 	public static function after_save( $old_value, $value ): void {
 		$value = is_array( $value ) ? $value : array();
 		$key   = trim( (string) ( $value['api_key'] ?? '' ) );
-		$check = Commando::after_settings_saved( '' !== $key ? $key : self::fallback_key(), (string) ( $value['endpoint'] ?? '' ), null, Client::is_classic( $value ) );
+		$check = Commando::after_settings_saved( '' !== $key ? $key : self::fallback_key( $value ), (string) ( $value['endpoint'] ?? '' ), null, Client::is_classic( $value ) );
 		if ( null === $check || ! function_exists( 'add_settings_error' ) ) {
 			return;
 		}
@@ -332,22 +331,36 @@ class Ai_Settings {
 							); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link built from escaped parts.
 							?>
 						</p>
-						<?php if ( '' === $own_key && '' !== self::fallback_key() ) : ?>
-							<p class="description"><strong><?php esc_html_e( 'The key from SUPERTEXT_API_KEY on the server is used while this field is empty.', 'supertext-wpml' ); ?></strong></p>
-						<?php endif; ?>
+						<?php
+						// Which server variable fills an empty field, for each API (the note follows the box).
+						foreach ( array( true, false ) as $note_classic ) :
+							$server = Client::server_key( array( 'classic_api' => $note_classic ) + $options );
+							if ( '' !== $own_key || '' === $server['key'] ) {
+								continue;
+							}
+							?>
+							<p class="description" <?php echo $note_classic ? 'data-supertext-classic-only' : 'data-supertext-platform-only'; ?> <?php echo $note_classic === (bool) $options['classic_api'] ? '' : 'hidden'; ?>><strong>
+								<?php
+								/* translators: %s: name of the server variable, e.g. SUPERTEXT_API_KEY_V2. */
+								printf( esc_html__( 'The key from %s on the server is used while this field is empty.', 'supertext-wpml' ), '<code>' . esc_html( $server['name'] ) . '</code>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped parts.
+								?>
+							</strong></p>
+						<?php endforeach; ?>
 					</td>
 				</tr>
-				<tr data-supertext-classic-only <?php echo empty( $options['classic_api'] ) ? 'hidden' : ''; ?>>
+				<tr>
 					<th scope="row"><label for="supertext-ai-endpoint"><?php esc_html_e( 'Environment', 'supertext-wpml' ); ?></label></th>
 					<td>
 						<select name="<?php echo esc_attr( $name . '[endpoint]' ); ?>" id="supertext-ai-endpoint" <?php disabled( null !== Client::environment_override() ); ?>>
 							<?php foreach ( Client::ENVIRONMENTS as $key => $url ) : ?>
 								<?php $is_selected = null !== Client::environment_override() ? Client::environment_override() === $url : ( ( $endpoint === $url ) || ( '' === $endpoint && 'live' === $key ) ); ?>
-								<option value="<?php echo esc_attr( $url ); ?>" <?php selected( $is_selected, true ); ?>>
-									<?php echo esc_html( ucfirst( $key ) . ' (' . preg_replace( '#^https?://#', '', rtrim( $url, '/' ) ) . ')' ); ?>
+								<option value="<?php echo esc_attr( $url ); ?>" data-classic-url="<?php echo esc_attr( $url ); ?>" data-platform-url="<?php echo esc_attr( Client::v2_url( $key ) ); ?>" <?php selected( $is_selected, true ); ?>>
+									<?php echo esc_html( ucfirst( $key ) ); ?>
 								</option>
 							<?php endforeach; ?>
 						</select>
+						<?php $address = $options['classic_api'] ? Client::environment_override() ?? ( '' !== $endpoint ? $endpoint : Client::DEFAULT_ROUTE ) : Client::v2_url( Client::environment_name( array( 'endpoint' => $endpoint ) ) ); ?>
+						<code id="supertext-ai-endpoint-url" style="margin-left:8px;"><?php echo esc_html( $address ); ?></code>
 						<p class="description"><?php esc_html_e( 'Supertext environment for AI translation.', 'supertext-wpml' ); ?></p>
 						<?php
 						if ( null !== Client::environment_override() ) {
@@ -494,12 +507,24 @@ class Ai_Settings {
 				</p>
 				<style>[data-supertext-classic-only][hidden],[data-supertext-platform-only][hidden]{display:none!important;}</style>
 				<script>
-				// The settings that work with the Classic API only (Environment, Translation review) and the key's help text for the chosen API follow the box; their values are kept.
+				// The settings that work with the Classic API only (Translation review) and the key's help text for the chosen API follow the box; their values are kept.
 				( function () {
 					var classic = document.getElementById( 'supertext-ai-classic-api' );
 					if ( ! classic ) {
 						return;
 					}
+					var environment = document.getElementById( 'supertext-ai-endpoint' );
+					var address     = document.getElementById( 'supertext-ai-endpoint-url' );
+					var showAddress = function () {
+						var option = environment && environment.options[ environment.selectedIndex ];
+						if ( option && address ) {
+							address.textContent = option.getAttribute( classic.checked ? 'data-classic-url' : 'data-platform-url' );
+						}
+					};
+					if ( environment ) {
+						environment.addEventListener( 'change', showAddress );
+					}
+					classic.addEventListener( 'change', showAddress );
 					classic.addEventListener( 'change', function () {
 						document.querySelectorAll( '[data-supertext-classic-only]' ).forEach( function ( element ) {
 							element.hidden = ! classic.checked;

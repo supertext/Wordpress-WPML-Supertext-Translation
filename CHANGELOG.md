@@ -4,6 +4,8 @@ All notable changes to Supertext for WPML. A release is published when a new `##
 
 ## Unreleased
 
+- Changed: the AI **Environment** also applies to the platform API (Staging: `api-platform.staging.supertext.com`), stays visible with *Classic API* unticked and shows the address in use next to the drop-down. With an empty key field and *Classic API* unticked, the key comes from `SUPERTEXT_API_KEY_V2_STAGING` / `_TESTING` (in those environments), else `SUPERTEXT_API_KEY_V2`, else `SUPERTEXT_API_KEY`, like the Craft CMS plugin; the note under the field names the variable used.
+
 ## 1.11.0 — 2026-12-14
 
 - Changed: AI translation settings: *Classic API* comes before the API key, with a one-line description, and the key's help shows only the links for the chosen API (supertext.com or platform.supertext.com), switching as soon as the box changes.

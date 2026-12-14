@@ -4,6 +4,8 @@ All notable changes to Supertext for WPML. A release is published when a new `##
 
 ## Unreleased
 
+## 1.11.0 — 2026-12-14
+
 - Changed: AI translation settings: *Classic API* comes before the API key, with a one-line description, and the key's help shows only the links for the chosen API (supertext.com or platform.supertext.com), switching as soon as the box changes.
 
 - Changed: with **Classic API** unticked, the API key field's help, the key check and the "no API key" / "authentication failure" messages link to platform.supertext.com, where platform API accounts are made ([sign up](https://platform.supertext.com/en/signup)) and workspace keys generated ([Settings → Integrations → API keys](https://platform.supertext.com/en/settings/integrations)). With the Classic API they still link to supertext.com.

@@ -230,8 +230,8 @@ class Bulk_Actions {
 				<option value=""><?php esc_html_e( 'Delivery', 'supertext-wpml' ); ?></option>
 			</select>
 		</span>
-		<span id="supertext-review-picker" style="display:none;">
-			<span class="description"><?php esc_html_e( 'A Supertext expert checks and corrects your translation', 'supertext-wpml' ); ?></span>
+		<?php // The explanation is the tooltip of the bulk-action drop-down (bulk-actions.js). ?>
+		<span id="supertext-review-picker" style="display:none;" data-action-title="<?php esc_attr_e( 'A Supertext expert checks and corrects your translation', 'supertext-wpml' ); ?>">
 			<label for="supertext_review_optimise" title="<?php esc_attr_e( 'A more detailed review with stylistic fixes.', 'supertext-wpml' ); ?>" style="margin:0 6px;"><input type="checkbox" name="supertext_review_optimise" id="supertext_review_optimise" value="1"> <?php esc_html_e( 'Optimise your review', 'supertext-wpml' ); ?></label>
 			<label for="supertext_review_briefing" class="screen-reader-text"><?php esc_html_e( 'Briefing', 'supertext-wpml' ); ?></label>
 			<input type="text" name="supertext_review_briefing" id="supertext_review_briefing" maxlength="<?php echo esc_attr( (string) \Supertext\Wpml\Human_Translation\Review_File::MAX_BRIEFING ); ?>" placeholder="<?php esc_attr_e( 'Brief your reviewer on your tone, audience or brand voice', 'supertext-wpml' ); ?>" style="width:24em;display:none;">

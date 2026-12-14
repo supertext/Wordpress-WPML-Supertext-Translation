@@ -4,6 +4,8 @@ All notable changes to Supertext for WPML. A release is published when a new `##
 
 ## Unreleased
 
+- Changed: *Supertext Expert Review* in the bulk actions explains itself as a tooltip ("A Supertext expert checks and corrects your translation") instead of a line next to the drop-down.
+
 - Changed: the AI **Environment** also applies to the platform API (Staging: `api-platform.staging.supertext.com`), stays visible with *Classic API* unticked and shows the address in use next to the drop-down. With an empty key field and *Classic API* unticked, the key comes from `SUPERTEXT_API_KEY_V2_STAGING` / `_TESTING` (in those environments), else `SUPERTEXT_API_KEY_V2`, else `SUPERTEXT_API_KEY`, like the Craft CMS plugin; the note under the field names the variable used.
 
 ## 1.11.0 — 2026-12-14

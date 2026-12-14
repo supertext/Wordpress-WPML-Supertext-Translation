@@ -178,7 +178,8 @@ class Bulk_Actions {
 		if ( $has_ai_key ) {
 			$actions[ self::ACTION_AI ] = __( 'Supertext AI Translation', 'supertext-wpml' );
 		}
-		if ( Settings::is_configured() ) {
+		// With the platform API (Classic API unticked), Expert Review takes the place of the classic professional orders.
+		if ( Settings::is_configured() && Ai_Settings::get()['classic_api'] ) {
 			$actions[ self::ACTION_HUMAN ] = __( 'Supertext Human Translation', 'supertext-wpml' );
 		}
 		if ( $has_ai_key && Reviews::available() && current_user_can( Reviews::CAPABILITY ) ) {

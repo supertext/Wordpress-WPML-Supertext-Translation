@@ -50,4 +50,11 @@ class BulkActionEntriesTest extends TestCase {
 			$this->entries( array(), array( 'human_email' => 'me@example.com', 'human_api_key' => 'order-key' ) )
 		);
 	}
+
+	public function test_platform_api_hides_human_translation(): void {
+		$this->assertSame(
+			array( 'edit', Bulk_Actions::ACTION_AI ),
+			$this->entries( array( 'api_key' => 'st_live_k', 'classic_api' => false ), array( 'human_email' => 'me@example.com', 'human_api_key' => 'order-key' ) )
+		);
+	}
 }

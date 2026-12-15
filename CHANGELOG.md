@@ -4,6 +4,8 @@ All notable changes to Supertext for WPML. A release is published when a new `##
 
 ## Unreleased
 
+- Changed: the Expert Review price next to **Apply** reads without "Apply places the order." and is no longer in italics.
+
 ## 1.12.0 — 2026-12-14
 
 - Changed: with *Classic API* unticked (the platform API), the bulk actions offer *Supertext Expert Review* but no longer *Supertext Human Translation*.

@@ -4,6 +4,8 @@ All notable changes to Supertext for WPML. A release is published when a new `##
 
 ## Unreleased
 
+- Changed: the Expert Review briefing field sits under *Optimise your review* instead of next to it.
+
 - Changed: the Expert Review price next to **Apply** reads without "Apply places the order." and is no longer in italics.
 
 ## 1.12.0 — 2026-12-14

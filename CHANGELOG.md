@@ -4,6 +4,8 @@ All notable changes to Supertext for WPML. A release is published when a new `##
 
 ## Unreleased
 
+- Changed: the Expert Review price no longer sends the briefing to Supertext or asks again while you type: a briefing means Optimisation, so the quote only uses whether *Optimise your review* is ticked. The briefing goes with the order; left empty, the expert gets "Please optimise the translation (style and fluency)."
+
 - Changed: the Expert Review briefing field sits under *Optimise your review* instead of next to it.
 
 - Changed: the Expert Review price next to **Apply** reads without "Apply places the order." and is no longer in italics.

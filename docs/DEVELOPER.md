@@ -199,7 +199,7 @@ Before working in this repo, look at its open code scanning and secret scanning 
 
 ### Dependency updates
 
-Dependabot's minor and patch updates of the test tools and actions are grouped. `phpunit/phpunit` stays on 11 (12 needs PHP 8.3, the tests run on 8.2, the oldest supported PHP).
+Dependabot's minor and patch updates of the test tools and actions are grouped. `phpunit/phpunit` stays on 11 (12 needs PHP 8.3, the tests run on 8.2, the oldest supported PHP). The demo's base image (`demo/Dockerfile`, pinned by digest) gets digest and patch updates only: a new PHP line (e.g. 8.3 → 8.6) is a decision, because WordPress, WPML and its add-ons have to support it first; change the tag by hand.
 
 ## Demo site
 

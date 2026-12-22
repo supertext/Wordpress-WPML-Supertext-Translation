@@ -93,7 +93,7 @@ final class String_Store {
 	/**
 	 * Translations of the given rows.
 	 *
-	 * @param array<int, array{package: object}> $rows Rows (from rows()).
+	 * @param array<int, array{id: int, package: object|null}> $rows Rows (from rows()).
 	 * @return array<int, array<string, string>> String id => [ language => translation ].
 	 */
 	public static function translations( array $rows ): array {

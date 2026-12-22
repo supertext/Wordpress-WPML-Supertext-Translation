@@ -870,9 +870,6 @@ msgstr "Traductions de chaînes"
 msgid "Supertext → Orders"
 msgstr "Supertext → Commandes"
 
-msgid "The texts of forms and other WPML string packages. Tick the rows you want, then translate them with Supertext AI or order a professional translation, or edit a translation and save. These are the same translations as in %s."
-msgstr "Les textes des formulaires et des autres paquets de chaînes WPML. Cochez les lignes souhaitées, puis traduisez-les avec Supertext AI ou commandez une traduction professionnelle, ou modifiez une traduction et enregistrez-la. Ce sont les mêmes traductions que sous %s."
-
 msgid "This page needs WPML String Translation (wpml.org account → Downloads). With it, the texts of forms (WPForms, Gravity Forms, Contact Form 7 with their WPML add-ons) and other WPML string packages appear here."
 msgstr "Cette page nécessite WPML String Translation (compte wpml.org → Téléchargements). Avec lui, les textes des formulaires (WPForms, Gravity Forms, Contact Form 7 avec leurs modules WPML) et des autres paquets de chaînes WPML apparaissent ici."
 
@@ -1151,3 +1148,21 @@ msgstr "Créez-en un sur platform.supertext.com"
 #, php-format
 msgid "The key from %s on the server is used while this field is empty."
 msgstr "Tant que ce champ est vide, la clé de %s sur le serveur est utilisée."
+
+msgid "The texts of forms, other WPML string packages and the text domains chosen above (theme and plugin texts). Tick the rows you want, then translate them with Supertext AI or order a professional translation, or edit a translation and save. These are the same translations as in %s."
+msgstr "Les textes des formulaires, des autres paquets de chaînes WPML et des domaines de texte choisis ci-dessus (textes du thème et des extensions). Cochez les lignes souhaitées, puis traduisez-les avec Supertext AI ou commandez une traduction professionnelle, ou modifiez une traduction et enregistrez-la. Ce sont les mêmes traductions que dans %s."
+
+msgid "Text domain: %s"
+msgstr "Domaine de texte : %s"
+
+msgid "Text domains (%1$d of %2$d listed)"
+msgstr "Domaines de texte (%1$d sur %2$d affichés)"
+
+msgid "Theme and plugin texts, widgets and other strings that WPML String Translation knows outside forms and packages, by text domain. Tick the domains to list on this page. Texts of a theme or plugin appear once WPML has scanned it (%s)."
+msgstr "Textes du thème et des extensions, widgets et autres chaînes que WPML String Translation connaît en dehors des formulaires et des paquets, par domaine de texte. Cochez les domaines à afficher sur cette page. Les textes d’un thème ou d’une extension apparaissent dès que WPML l’a analysé (%s)."
+
+msgid "Save text domains"
+msgstr "Enregistrer les domaines de texte"
+
+msgid "Text domains saved."
+msgstr "Domaines de texte enregistrés."

@@ -76,11 +76,13 @@ To translate with another tool or translator: in the list of posts or pages, hov
 
 ## Form fields and other strings: String translations
 
-The texts of forms (WPForms, Gravity Forms, Contact Form 7 with their WPML add-ons) and other WPML string packages are translated under **Supertext → String translations**. It needs WPML String Translation and the form plugin's WPML add-on (e.g. WPForms Multilingual).
+The texts of forms (WPForms, Gravity Forms, Contact Form 7 with their WPML add-ons), other WPML string packages and your theme's and plugins' own texts are translated under **Supertext → String translations**. It needs WPML String Translation, and for forms the form plugin's WPML add-on (e.g. WPForms Multilingual).
+
+Theme and plugin texts (buttons, labels, search messages, …) appear by text domain, e.g. *Text domain: my-theme*, once WPML has found them: scan the theme or plugin under WPML → Theme and plugins localization. The panel **Text domains** above the table chooses which domains are listed; by default all except WordPress's own texts and WPML's.
 
 ![Supertext → String translations: the strings of a WPForms form with a text box per language](images/string-translations.png)
 
-- Choose a group (e.g. *WPForms: Newsletter*), search, or tick *Empty translation only* to see what is still missing.
+- Choose a group (e.g. *WPForms: Newsletter* or *Text domain: my-theme*), search, or tick *Empty translation only* to see what is still missing.
 - Tick the rows, then under **Bulk actions** choose **Supertext AI Translation** (every other language at once) or **Supertext Human Translation** (then the target language, translation type and delivery date, with the price), and click **Apply**. AI translations replace the existing ones of the ticked rows.
 - Or edit a text box and click **Save translations**.
 - Professional orders appear under **Supertext → Orders**; the translations are saved when Supertext delivers them.
@@ -95,7 +97,7 @@ These are WPML's own string translations, the same as in WPML → String Transla
 | Custom fields set to *Translate* in WPML, with a single text value | Fields with several values or structured values (e.g. repeaters) |
 | ACF blocks: their text fields, repeaters and groups included (with ACF Multilingual, the fields set to *Translate*) | Their switches, numbers, links, images and the field settings; with ACF Multilingual, fields set to *Copy*, *Copy once* or *Don't translate* |
 | Categories, tags and other WPML-translated taxonomies **without** a translation yet (name and description) | Terms that already have a translation: that one is used, unchanged |
-| YOOtheme Pro layouts, text field by field | Menus, widgets, theme texts and other strings outside WPML string packages (use WPML String Translation) |
+| YOOtheme Pro layouts, text field by field | Menus (use WPML's menu sync); theme texts, widgets and other strings are translated under Supertext → String translations |
 
 Fields WPML *copies* (e.g. the featured image) are copied into the translation; *Copy once* fields only into a new one. A page whose parent has a translation gets the parent's translation as its parent.
 

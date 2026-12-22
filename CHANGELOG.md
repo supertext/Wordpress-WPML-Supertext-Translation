@@ -4,6 +4,9 @@ All notable changes to Supertext for WPML. A release is published when a new `##
 
 ## Unreleased
 
+## 1.13.0 — 2026-12-23
+
+- Added: **Supertext → String translations** also lists theme and plugin texts, widgets and other WPML strings outside packages, grouped by text domain (*Text domain: my-theme*). The panel *Text domains* above the table chooses which domains are listed; by default all except WordPress core (`default`) and WPML's own. They are translated with Supertext AI or ordered like form strings and saved as WPML string translations.
 - Changed: version reports and the ping answer name the plugin by its slug, `wordpress-wpml-supertext-translation`: the GitHub repository name in lower case, the identifier Supertext uses for it everywhere (admin plane, platform-api, Plugin Health). It sent `supertext-wordpress-wpml` before; Plugin Health maps the old name, so the installation keeps its history. Requests to the Supertext API keep their User-Agent.
 - Changed: the Expert Review briefing field sits under *Optimise your review* instead of next to it.
 

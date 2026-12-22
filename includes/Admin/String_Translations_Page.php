@@ -16,7 +16,8 @@ use WP_Error;
 
 /**
  * Supertext → String translations: the strings of WPML String Translation's packages
- * (forms of WPForms, Gravity Forms, Contact Form 7, ACF field groups, …), filterable by
+ * (forms of WPForms, Gravity Forms, Contact Form 7, ACF field groups, …) and of the
+ * chosen text domains (theme and plugin texts, widgets, …), filterable by
  * group, with a text box per language. Checked rows can be translated with Supertext
  * AI or ordered for professional translation; edited boxes are saved with Save. The
  * translations are WPML's own (String_Store), the same as in WPML → String Translation.
@@ -32,6 +33,9 @@ final class String_Translations_Page {
 	/** admin-post action. */
 	public const ACTION = 'supertext_wpml_strings_save';
 
+	/** admin-post action: the text domains to list. */
+	public const DOMAINS_ACTION = 'supertext_wpml_string_domains_save';
+
 	/**
 	 * Hooks.
 	 *
@@ -40,6 +44,7 @@ final class String_Translations_Page {
 	public static function init(): void {
 		add_action( 'admin_menu', array( self::class, 'register_menu' ), 12 );
 		add_action( 'admin_post_' . self::ACTION, array( self::class, 'handle_submit' ) );
+		add_action( 'admin_post_' . self::DOMAINS_ACTION, array( self::class, 'handle_domains' ) );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'maybe_enqueue' ) );
 		Human_Strings::init();
 	}
@@ -132,6 +137,8 @@ final class String_Translations_Page {
 			);
 		}
 
+		self::render_domains();
+
 		ob_start();
 		?>
 		<form method="get" class="st-filter">
@@ -182,7 +189,7 @@ final class String_Translations_Page {
 				'filter_html'    => $filter_html,
 				'intro'          => sprintf(
 					/* translators: %s: link to WPML → String Translation. */
-					__( 'The texts of forms and other WPML string packages. Tick the rows you want, then translate them with Supertext AI or order a professional translation, or edit a translation and save. These are the same translations as in %s.', 'supertext-wpml' ),
+					__( 'The texts of forms, other WPML string packages and the text domains chosen above (theme and plugin texts). Tick the rows you want, then translate them with Supertext AI or order a professional translation, or edit a translation and save. These are the same translations as in %s.', 'supertext-wpml' ),
 					'<a href="' . esc_url( admin_url( 'admin.php?page=wpml-string-translation/menu/string-translation.php' ) ) . '">' . esc_html__( 'WPML → String Translation', 'supertext-wpml' ) . '</a>'
 				),
 			)
@@ -300,6 +307,78 @@ final class String_Translations_Page {
 	}
 
 	/**
+	 * The text domain choice: which theme and plugin text domains are listed.
+	 *
+	 * @return void
+	 */
+	private static function render_domains(): void {
+		$domains = String_Store::domains();
+		if ( array() === $domains ) {
+			return;
+		}
+		$shown = array_flip( String_Store::shown_domains() );
+		?>
+		<details class="st-panel st-domains" style="margin-bottom:16px;">
+			<summary style="cursor:pointer;font-weight:600;">
+				<?php
+				/* translators: 1: number of text domains listed, 2: number of text domains. */
+				printf( esc_html__( 'Text domains (%1$d of %2$d listed)', 'supertext-wpml' ), count( array_intersect_key( $shown, $domains ) ), count( $domains ) );
+				?>
+			</summary>
+			<p>
+				<?php
+				printf(
+					/* translators: %s: link to WPML → Theme and plugins localization. */
+					esc_html__( 'Theme and plugin texts, widgets and other strings that WPML String Translation knows outside forms and packages, by text domain. Tick the domains to list on this page. Texts of a theme or plugin appear once WPML has scanned it (%s).', 'supertext-wpml' ),
+					'<a href="' . esc_url( admin_url( 'admin.php?page=wpml-string-translation/menu/string-translation.php' ) ) . '">' . esc_html__( 'WPML → String Translation', 'supertext-wpml' ) . '</a>'
+				);
+				?>
+			</p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="<?php echo esc_attr( self::DOMAINS_ACTION ); ?>" />
+				<?php wp_nonce_field( self::DOMAINS_ACTION ); ?>
+				<div style="display:flex;flex-wrap:wrap;gap:6px 24px;margin:8px 0 12px;">
+					<?php foreach ( $domains as $domain => $count ) : ?>
+						<label class="st-check-plain">
+							<input type="checkbox" name="domains[]" value="<?php echo esc_attr( $domain ); ?>" <?php checked( isset( $shown[ $domain ] ) ); ?> />
+							<span><?php echo esc_html( $domain ); ?> <span style="color:#646970;">(<?php echo (int) $count; ?>)</span></span>
+						</label>
+					<?php endforeach; ?>
+				</div>
+				<button type="submit" class="st-btn-outline"><?php esc_html_e( 'Save text domains', 'supertext-wpml' ); ?></button>
+			</form>
+		</details>
+		<?php
+	}
+
+	/**
+	 * Saves the text domain choice.
+	 *
+	 * @return void
+	 */
+	public static function handle_domains(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'supertext-wpml' ) );
+		}
+		check_admin_referer( self::DOMAINS_ACTION );
+		$known  = String_Store::domains();
+		$posted = isset( $_POST['domains'] ) && is_array( $_POST['domains'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['domains'] ) ) : array();
+		$chosen = array_values( array_filter( array_map( 'strval', $posted ), static fn( string $d ): bool => isset( $known[ $d ] ) ) );
+		update_option( String_Store::DOMAINS_OPTION, $chosen, false );
+
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'    => self::SLUG,
+					'domains' => '1',
+				),
+				admin_url( 'admin.php' )
+			)
+		);
+		exit;
+	}
+
+	/**
 	 * The string ids in a submitted grid.
 	 *
 	 * @param array<string, mixed> $grid Language => [ id => text ].
@@ -340,6 +419,9 @@ final class String_Translations_Page {
 			/* translators: %s: order numbers, e.g. "#12345". */
 			$message = sprintf( _n( 'Order %s placed with Supertext. The translations are saved automatically when it is done; see', 'Orders %s placed with Supertext. The translations are saved automatically when they are done; see', max( 1, count( $ids ) ), 'supertext-wpml' ), $numbers );
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $message ) . ' ' . $link . '.</p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- message escaped, link built from esc_url/esc_html.
+		}
+		if ( isset( $_GET['domains'] ) ) {
+			printf( '<div class="notice notice-success is-dismissible"><p>%s</p></div>', esc_html__( 'Text domains saved.', 'supertext-wpml' ) );
 		}
 		if ( isset( $_GET['error'] ) ) {
 			$key = 'supertext_wpml_strings_error_' . get_current_user_id();

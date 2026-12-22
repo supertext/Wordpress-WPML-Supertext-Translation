@@ -7,7 +7,7 @@ For administrators: how to install and set up **Supertext for WPML**. Editors: s
 ## Requirements
 
 - WordPress 6.4 or later, PHP 8.2 or later (PHP 8.1 is end of life).
-- **WPML Multilingual CMS** (the `sitepress-multilingual-cms` plugin), set up with at least two languages. WPML's Translation Management isn't needed. **WPML String Translation** is only needed for *Supertext → String translations* (form fields and other string packages); forms also need their WPML add-on, e.g. WPForms Multilingual.
+- **WPML Multilingual CMS** (the `sitepress-multilingual-cms` plugin), set up with at least two languages. WPML's Translation Management isn't needed. **WPML String Translation** is only needed for *Supertext → String translations* (form fields, other string packages and theme and plugin texts); forms also need their WPML add-on, e.g. WPForms Multilingual.
 - A Supertext account:
   - **AI translation**: an API key. No Supertext account yet? Create one at <https://www.supertext.com/person/en/account/signin>. Generate your API key at supertext.com → Integrations → API, <https://www.supertext.com/en/integrations/api> (requires the **Admin** role). With **Classic API** unticked (the platform API) you need a workspace key instead: no account yet? Create one at <https://platform.supertext.com/en/signup>. Generate the workspace key at platform.supertext.com → Settings → Integrations → API keys, <https://platform.supertext.com/en/settings/integrations>.
   - **Professional (human) translation** (optional): your account email and the *Order API Key* from your Supertext account settings.
@@ -35,6 +35,7 @@ In WPML:
 - **WPML → Settings → Post Types Translation:** set the post types you want to translate (posts, pages, custom types) to *Translatable*. Only these get the Supertext box and bulk actions.
 - **WPML → Settings → Custom Fields Translation:** fields set to *Translate* are sent to Supertext (with a single text value), *Copy* fields are copied into the translation, *Copy once* fields only into a new translation. Many plugins set this up through their `wpml-config.xml` (e.g. Yoast SEO's title and description).
 - **ACF blocks** (Advanced Custom Fields PRO): their text fields are translated with the rest of the page. With **ACF Multilingual** (WPML's free add-on for ACF, included in Multilingual CMS and Agency: wpml.org account → Downloads), each field's translation preference in the ACF field group decides (*Translate* is sent, *Copy* and *Copy once* are copied, *Don't translate* is left alone); without it, every text field of an ACF block is translated and switches, numbers, links and images are kept.
+- **Theme and plugin texts** (WPML String Translation): scan the theme and plugins under **WPML → Theme and plugins localization** so WPML knows their texts. They then appear under *Supertext → String translations*, one group per text domain; the panel **Text domains** on that page (stored in the option `supertext_wpml_string_domains`) chooses which domains are listed, by default all except WordPress's own (`default`) and WPML's.
 - **WPML → Settings → How to translate posts and pages:** if you edit Supertext translations by hand, choose *Use the WordPress Editor* for them. WPML's Advanced Translation Editor doesn't know about translations created outside it and may offer to translate them again.
 
 ## Status
